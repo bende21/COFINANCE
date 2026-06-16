@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Notifications — COFINANCE CI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Notifications</h4>
+    <p>{{ notifications|length }} notification{{ notifications|length|pluralize }}</p>
+  </div>
+  {% if notifications %}
+  <button class="btn-outline" id="markAllRead">
+    <i class="bi bi-check-all"></i> Tout marquer comme lu
+  </button>
+  {% endif %}
+</div>
+
+<div class="card" style="overflow:hidden;">
+  {% if notifications %}
+    {% for notif in notifications %}
+    <div class="notif-item {% if not notif.lu %}unread{% endif %}"
+         style="animation-delay:{{ forloop.counter0 }}50ms;">
+      <div class="notif-icon {{ notif.type|lower }}">
+        {% if notif.type == 'CREDIT' %}<i class="bi bi-cash-stack"></i>
+        {% elif notif.type == 'ASSURANCE' %}<i class="bi bi-shield-check"></i>
+        {% elif notif.type == 'REMBOURSEMENT' %}<i class="bi bi-calendar-check"></i>
+        {% elif notif.type == 'CHAT' %}<i class="bi bi-chat-dots"></i>
+        {% else %}<i class="bi bi-bell"></i>{% endif %}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="notif-title">{{ notif.titre }}</div>
+        <div class="notif-msg">{{ notif.message }}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+        <span class="notif-time">{{ notif.cree_le|timesince }} ago</span>
+        {% if not notif.lu %}
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--blue);display:block;"></span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <i class="bi bi-bell-slash"></i>
+      <p>Vous n'avez aucune notification.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Tableau de bord — COFINANCE CI{% endblock %}
+{% block nav_admin %}active{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_admin.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Tableau de bord</h4>
+    <p>Vue en temps réel de l'activité COFINANCE CI</p>
+  </div>
+  {% if request.user.is_admin %}
+  <div style="display:flex;gap:0.75rem;">
+    <a href="{% url 'gestion:utilisateurs' %}" class="btn-outline">
+      <i class="bi bi-people"></i> Utilisateurs
+    </a>
+    <a href="{% url 'gestion:produits' %}" class="btn-cofci-blue">
+      <i class="bi bi-shield-plus"></i> Produits assurance
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- KPIs principaux -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;">
+  <div class="stat-card bg-cofci-blue">
+    <div class="stat-label">Demandes en attente</div>
+    <div class="stat-value">{{ stats.demandes_en_attente|default:"0" }}</div>
+    <div class="stat-sub">à traiter</div>
+    <i class="bi bi-hourglass-split stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-green">
+    <div class="stat-label">Crédits décaissés</div>
+    <div class="stat-value">{{ stats.nb_decaissee|default:"0" }}</div>
+    <div class="stat-sub">en cours de remboursement</div>
+    <i class="bi bi-bank stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-orange">
+    <div class="stat-label">Souscriptions actives</div>
+    <div class="stat-value">{{ stats.souscriptions_actives|default:"0" }}</div>
+    <div class="stat-sub">polices en vigueur</div>
+    <i class="bi bi-shield-check stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-red">
+    <div class="stat-label">Chats ouverts</div>
+    <div class="stat-value">{{ stats.chats_ouverts|default:"0" }}</div>
+    <div class="stat-sub">en attente de réponse</div>
+    <i class="bi bi-chat-dots stat-icon"></i>
+  </div>
+</div>
+
+<!-- KPIs secondaires (admin seulement) -->
+{% if request.user.is_admin %}
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;">
+  <div class="card" style="padding:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.4rem;">Total clients</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--text);">{{ stats.total_clients|default:"0" }}</div>
+      </div>
+      <div style="width:40px;height:40px;background:rgba(24,99,220,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-person" style="color:var(--blue);font-size:1.1rem;"></i>
+      </div>
+    </div>
+    <a href="{% url 'gestion:utilisateurs' %}?role=CLIENT" style="font-size:0.75rem;color:var(--blue);text-decoration:none;margin-top:0.5rem;display:block;">
+      Voir les clients <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="card" style="padding:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.4rem;">Total agents</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--text);">{{ stats.total_agents|default:"0" }}</div>
+      </div>
+      <div style="width:40px;height:40px;background:rgba(245,158,11,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-person-badge" style="color:#d97706;font-size:1.1rem;"></i>
+      </div>
+    </div>
+    <a href="{% url 'gestion:utilisateurs' %}?role=AGENT" style="font-size:0.75rem;color:var(--blue);text-decoration:none;margin-top:0.5rem;display:block;">
+      Voir les agents <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="card" style="padding:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.4rem;">Échéances en retard</div>
+        <div style="font-size:1.6rem;font-weight:800;color:{% if stats.echeances_retard > 0 %}var(--red){% else %}var(--text){% endif %};">{{ stats.echeances_retard|default:"0" }}</div>
+      </div>
+      <div style="width:40px;height:40px;background:rgba(221,11,47,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-exclamation-circle" style="color:var(--red);font-size:1.1rem;"></i>
+      </div>
+    </div>
+    <a href="{% url 'remboursements:liste' %}" style="font-size:0.75rem;color:var(--blue);text-decoration:none;margin-top:0.5rem;display:block;">
+      Voir remboursements <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="card" style="padding:1.25rem;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.4rem;">Produits assurance</div>
+        <div style="font-size:1.6rem;font-weight:800;color:var(--text);">{{ stats.nb_produits|default:"0" }}</div>
+      </div>
+      <div style="width:40px;height:40px;background:rgba(22,163,74,0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+        <i class="bi bi-shield-plus" style="color:#16a34a;font-size:1.1rem;"></i>
+      </div>
+    </div>
+    <a href="{% url 'gestion:produits' %}" style="font-size:0.75rem;color:var(--blue);text-decoration:none;margin-top:0.5rem;display:block;">
+      Gérer les produits <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<!-- Graphique + Derniers dossiers -->
+<div style="display:grid;grid-template-columns:360px 1fr;gap:1.25rem;margin-bottom:1.25rem;">
+
+  <div class="card">
+    <div class="card-header"><i class="bi bi-pie-chart me-2" style="color:var(--blue);"></i>Dossiers par statut</div>
+    <div class="card-body" style="display:flex;align-items:center;justify-content:center;padding:1.5rem;">
+      <canvas id="chartStatuts" style="max-height:220px;"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+      <span><i class="bi bi-folder2-open me-2" style="color:#d97706;"></i>Derniers dossiers crédits</span>
+      <a href="{% url 'credits:gestion' %}" class="btn-outline" style="padding:0.3rem 0.75rem;font-size:0.78rem;">
+        Voir tout
+      </a>
+    </div>
+    {% if derniers_credits %}
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Réf.</th>
+            <th>Client</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for credit in derniers_credits %}
+          <tr>
+            <td><span style="font-weight:700;color:var(--blue);">#{{ credit.id }}</span></td>
+            <td style="font-weight:500;font-size:0.875rem;">{{ credit.client.get_full_name }}</td>
+            <td style="font-size:0.875rem;">{{ credit.montant_demande|floatformat:0 }} <small style="color:var(--text-muted);">FCFA</small></td>
+            <td><span class="badge badge-{{ credit.statut|lower }}">{{ credit.get_statut_display }}</span></td>
+            <td style="font-size:0.8rem;color:var(--text-muted);">{{ credit.cree_le|date:"d/m/Y" }}</td>
+            <td>
+              <a href="{% url 'credits:detail' credit.id %}" class="btn-outline" style="padding:0.25rem 0.6rem;font-size:0.73rem;">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:3rem;">
+      <i class="bi bi-inbox"></i>
+      <p>Aucun dossier récent.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Conversations + Alertes assurances -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+
+  <div class="card">
+    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+      <span><i class="bi bi-headset me-2" style="color:#6366f1;"></i>Conversations ouvertes</span>
+      <a href="{% url 'chat:agent' %}" class="btn-outline" style="padding:0.3rem 0.75rem;font-size:0.78rem;">
+        Gérer
+      </a>
+    </div>
+    {% if conversations_ouvertes %}
+    <div style="divide-y:var(--gray-2);">
+      {% for conv in conversations_ouvertes %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.9rem 1.25rem;border-bottom:1px solid var(--gray-2);">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <div class="chat-avatar" style="width:36px;height:36px;font-size:0.72rem;">
+            {{ conv.client.first_name|slice:":1" }}{{ conv.client.last_name|slice:":1" }}
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:0.875rem;">{{ conv.client.get_full_name }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ conv.sujet|default:"Demande de support" }}</div>
+          </div>
+        </div>
+        <a href="{% url 'chat:conversation' conv.id %}" class="btn-cofci-blue" style="padding:0.3rem 0.75rem;font-size:0.78rem;">
+          <i class="bi bi-reply"></i> Répondre
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:3rem;">
+      <i class="bi bi-chat-square-dots"></i>
+      <p>Aucune conversation ouverte.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <i class="bi bi-bell me-2" style="color:var(--red);"></i>Assurances expirant bientôt
+    </div>
+    {% if assurances_a_renouveler %}
+    <div>
+      {% for s in assurances_a_renouveler %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.9rem 1.25rem;border-bottom:1px solid var(--gray-2);">
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;">{{ s.client.get_full_name }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">
+            {{ s.produit.nom }} — expire le {{ s.date_fin|date:"d/m/Y" }}
+          </div>
+        </div>
+        <span style="font-size:0.78rem;font-weight:700;padding:0.3em 0.7em;border-radius:6px;background:rgba(221,11,47,0.1);color:var(--red);">
+          {{ s.jours_restants }}j
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:3rem;">
+      <i class="bi bi-shield-check" style="color:#16a34a;"></i>
+      <p>Aucune assurance n'expire dans les 15 prochains jours.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/dashboard_admin.js' %}"></script>
+<script>
+  const chartData = {
+    labels: ['Soumise', 'En analyse', 'Approuvée', 'Décaissée', 'Rejetée'],
+    values: [
+      {{ stats.nb_soumise|default:0 }},
+      {{ stats.nb_en_analyse|default:0 }},
+      {{ stats.nb_approuvee|default:0 }},
+      {{ stats.nb_decaissee|default:0 }},
+      {{ stats.nb_rejetee|default:0 }}
+    ]
+  };
+  initChart(chartData);
+</script>
+{% endblock %}

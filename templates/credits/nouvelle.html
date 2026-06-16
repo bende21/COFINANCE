@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Nouvelle demande — COFINANCE CI{% endblock %}
+{% block nav_credits %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Nouvelle demande de crédit</h4>
+    <p>Remplissez le formulaire ci-dessous — traitement en moins de 48h</p>
+  </div>
+  <a href="{% url 'credits:liste' %}" class="btn-outline">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start;">
+
+  <!-- Formulaire -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <h5><i class="bi bi-cash-stack me-2"></i>Détails de la demande</h5>
+      <p>Toutes les informations sont traitées de manière confidentielle</p>
+    </div>
+    <div class="form-card-body">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <p class="form-section-title">Informations financières</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Montant souhaité (FCFA) <span style="color:var(--red)">*</span></label>
+            <input type="number" name="montant_demande" class="field-input" placeholder="Ex: 500000" min="10000" required />
+            <p class="field-hint">Minimum : 10 000 FCFA</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Durée (mois) <span style="color:var(--red)">*</span></label>
+            <input type="number" name="duree_mois" class="field-input" placeholder="Ex: 12" min="1" max="60" required />
+            <p class="field-hint">Entre 1 et 60 mois</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Périodicité de remboursement <span style="color:var(--red)">*</span></label>
+            <select name="periodicite" class="field-input" required>
+              <option value="">-- Choisissez --</option>
+              <option value="HEBDOMADAIRE">Hebdomadaire</option>
+              <option value="MENSUEL">Mensuel</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Taux d'intérêt mensuel (%)</label>
+            <input type="number" class="field-input" value="2.5" disabled style="opacity:0.6;cursor:not-allowed;" />
+            <p class="field-hint">Taux appliqué par COFINANCE CI</p>
+          </div>
+        </div>
+
+        <p class="form-section-title" style="margin-top:1.5rem;">Objet du crédit</p>
+        <div class="field-group">
+          <label class="field-label">Motif de la demande <span style="color:var(--red)">*</span></label>
+          <textarea name="objet" class="field-input" rows="4"
+            placeholder="Décrivez l'utilisation prévue du crédit (achat de marchandises, fonds de roulement, équipement…)" required
+            style="resize:vertical;"></textarea>
+        </div>
+
+        <p class="form-section-title" style="margin-top:1.5rem;">Pièce justificative</p>
+        <div class="field-group">
+          <label class="field-label">Document (CNI, justificatif d'activité…)</label>
+          <div style="border:2px dashed var(--gray-2);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:var(--transition);"
+               id="dropzone" onclick="document.getElementById('piece_file').click()">
+            <i class="bi bi-cloud-upload" style="font-size:2rem;color:var(--text-muted);display:block;margin-bottom:0.5rem;"></i>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">
+              Cliquez pour sélectionner ou glissez-déposez un fichier
+            </p>
+            <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.25rem;">PDF, JPG, PNG — max 5 MB</p>
+            <p id="file-name" style="font-size:0.82rem;color:var(--blue);font-weight:600;margin-top:0.5rem;display:none;"></p>
+          </div>
+          <input type="file" name="piece_justificative" id="piece_file" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" />
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--gray-2);">
+          <a href="{% url 'credits:liste' %}" class="btn-outline">Annuler</a>
+          <button type="submit" class="btn-cofci-red">
+            <i class="bi bi-send-fill"></i> Soumettre la demande
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Panneau info -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-info-circle me-2 text-primary"></i>Comment ça marche ?</div>
+      <div class="card-body" style="padding:1.25rem;">
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-title">1. Soumission</div>
+            <div class="timeline-desc">Vous soumettez votre demande en ligne</div>
+          </div>
+          <div class="timeline-item pending">
+            <div class="timeline-title">2. Analyse</div>
+            <div class="timeline-desc">Un agent examine votre dossier sous 24h</div>
+          </div>
+          <div class="timeline-item pending">
+            <div class="timeline-title">3. Décision</div>
+            <div class="timeline-desc">Approbation ou refus motivé sous 48h</div>
+          </div>
+          <div class="timeline-item pending">
+            <div class="timeline-title">4. Décaissement</div>
+            <div class="timeline-desc">Versement via Mobile Money sous 24h</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,var(--dark),var(--dark-3));border:none;">
+      <div class="card-body" style="padding:1.25rem;">
+        <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.35);margin-bottom:0.75rem;">
+          Simulateur rapide
+        </p>
+        <div id="simulator" style="color:#fff;">
+          <p style="font-size:0.8rem;color:rgba(255,255,255,0.5);">Remplissez le montant et la durée pour voir une estimation.</p>
+          <div id="sim-result" style="display:none;">
+            <div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-bottom:0.3rem;">Mensualité estimée</div>
+            <div id="sim-value" style="font-size:1.8rem;font-weight:800;color:#fff;"></div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.35);margin-top:0.25rem;">FCFA / mois (taux 2,5%)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Upload dropzone
+  const fileInput = document.getElementById('piece_file');
+  const dropzone  = document.getElementById('dropzone');
+  const fileName  = document.getElementById('file-name');
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) {
+      fileName.textContent = '✓ ' + fileInput.files[0].name;
+      fileName.style.display = 'block';
+      dropzone.style.borderColor = 'var(--blue)';
+    }
+  });
+
+  // Simulateur
+  const montantInput = document.querySelector('[name=montant_demande]');
+  const dureeInput   = document.querySelector('[name=duree_mois]');
+
+  function updateSimulator() {
+    const montant = parseFloat(montantInput.value);
+    const duree   = parseInt(dureeInput.value);
+    if (montant > 0 && duree > 0) {
+      const taux = 0.025;
+      const mensualite = (montant * taux * Math.pow(1+taux, duree)) / (Math.pow(1+taux, duree) - 1);
+      document.getElementById('sim-result').style.display = 'block';
+      document.getElementById('sim-value').textContent = Math.round(mensualite).toLocaleString('fr-FR');
+    }
+  }
+
+  montantInput?.addEventListener('input', updateSimulator);
+  dureeInput?.addEventListener('input', updateSimulator);
+</script>
+{% endblock %}

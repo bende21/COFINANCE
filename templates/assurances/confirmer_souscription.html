@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Confirmer la souscription — COFINANCE CI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Souscrire à une assurance</h4>
+    <p>Vérifiez les détails avant de valider votre souscription</p>
+  </div>
+  <a href="{% url 'assurances:liste' %}" class="btn-outline">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start;">
+
+  <!-- Carte principale -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <h5>
+        <i class="bi bi-{% if produit.type_assurance == 'VIE' %}shield-check{% else %}heart-pulse{% endif %} me-2"></i>
+        {{ produit.nom }}
+      </h5>
+      <p>{{ produit.get_type_assurance_display }}</p>
+    </div>
+
+    <div class="form-card-body">
+
+      <!-- Chiffres clés -->
+      <p class="form-section-title">Détails du produit</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.75rem;">
+        <div style="background:var(--gray);border-radius:10px;padding:1.25rem;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.5rem;">Prime mensuelle</div>
+          <div style="font-size:1.6rem;font-weight:800;color:var(--blue);line-height:1;">
+            {{ produit.prime_mensuelle|floatformat:0 }}
+          </div>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">FCFA / mois</div>
+        </div>
+        <div style="background:var(--gray);border-radius:10px;padding:1.25rem;">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:0.5rem;">Capital garanti</div>
+          <div style="font-size:1.6rem;font-weight:800;color:var(--blue);line-height:1;">
+            {{ produit.capital_garanti|floatformat:0 }}
+          </div>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.2rem;">FCFA</div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <p class="form-section-title">Description</p>
+      <p style="font-size:0.875rem;line-height:1.7;color:var(--text);margin-bottom:2rem;">
+        {{ produit.description }}
+      </p>
+
+      <!-- Durée -->
+      <div style="background:rgba(24,99,220,0.05);border:1px solid rgba(24,99,220,0.15);border-radius:10px;padding:1rem 1.25rem;margin-bottom:2rem;display:flex;align-items:center;gap:0.75rem;">
+        <i class="bi bi-calendar-check" style="color:var(--blue);font-size:1.2rem;flex-shrink:0;"></i>
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;">Durée de couverture : 12 mois</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">Renouvelable automatiquement à l'échéance</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:flex;gap:0.75rem;padding-top:1.5rem;border-top:1px solid var(--gray-2);">
+        <a href="{% url 'assurances:liste' %}" class="btn-outline" style="flex:1;justify-content:center;">
+          <i class="bi bi-x-lg"></i> Annuler
+        </a>
+        <form method="post" style="flex:2;">
+          {% csrf_token %}
+          <button type="submit" class="btn-cofci-blue" style="width:100%;justify-content:center;">
+            <i class="bi bi-check-circle-fill"></i> Confirmer la souscription
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Panneau info -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+
+    <div class="card" style="background:linear-gradient(135deg,var(--dark),var(--dark-3));border:none;">
+      <div class="card-body" style="padding:1.5rem;">
+        <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.35);margin-bottom:1rem;">
+          Ce que vous obtenez
+        </p>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:28px;height:28px;background:rgba(22,163,74,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="bi bi-check-lg" style="color:#4ade80;font-size:0.85rem;"></i>
+            </div>
+            <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Couverture immédiate dès souscription</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:28px;height:28px;background:rgba(22,163,74,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="bi bi-check-lg" style="color:#4ade80;font-size:0.85rem;"></i>
+            </div>
+            <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Capital de {{ produit.capital_garanti|floatformat:0 }} FCFA garanti</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:28px;height:28px;background:rgba(22,163,74,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="bi bi-check-lg" style="color:#4ade80;font-size:0.85rem;"></i>
+            </div>
+            <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Gestion 100 % en ligne</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div style="width:28px;height:28px;background:rgba(22,163,74,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="bi bi-check-lg" style="color:#4ade80;font-size:0.85rem;"></i>
+            </div>
+            <span style="font-size:0.82rem;color:rgba(255,255,255,0.7);">Support client COFINANCE CI</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-shield-check me-2" style="color:var(--blue);"></i>Engagement COFINANCE CI</div>
+      <div class="card-body" style="padding:1.25rem;">
+        <p style="font-size:0.82rem;line-height:1.6;color:var(--text-muted);margin:0;">
+          Votre souscription est protégée. En cas de sinistre, notre équipe traite votre dossier sous 72h ouvrées.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

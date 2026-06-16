@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inscription — COFINANCE CI</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/register.css' %}" />
+</head>
+<body>
+
+  <div class="page-header">
+    <div class="brand">
+      <div class="brand-icon">CI</div>
+      <div class="brand-name">COFINANCE<span>CI</span></div>
+    </div>
+    <p>Créez votre espace client en quelques étapes</p>
+  </div>
+
+  <div class="register-card">
+    <h2>Créer un compte</h2>
+    <p class="subtitle">Remplissez les informations ci-dessous pour rejoindre COFINANCE CI</p>
+
+    <!-- Steps -->
+    <div class="steps-bar">
+      <div class="step-item active" id="step-ind-1">
+        <div class="step-circle">1</div>
+        <span class="step-label">Identité</span>
+      </div>
+      <div class="step-item" id="step-ind-2">
+        <div class="step-circle">2</div>
+        <span class="step-label">Contact</span>
+      </div>
+      <div class="step-item" id="step-ind-3">
+        <div class="step-circle">3</div>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'users:register' %}" id="registerForm">
+      {% csrf_token %}
+
+      <!-- ÉTAPE 1 -->
+      <div class="form-section active" id="section-1">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div>
+            <label class="form-label">Prénom <span style="color:#DD0B2F">*</span></label>
+            <input type="text" name="first_name" class="form-control" placeholder="Kouamé" required />
+          </div>
+          <div>
+            <label class="form-label">Nom <span style="color:#DD0B2F">*</span></label>
+            <input type="text" name="last_name" class="form-control" placeholder="Yao" required />
+          </div>
+          <div>
+            <label class="form-label">Nom d'utilisateur <span style="color:#DD0B2F">*</span></label>
+            <input type="text" name="username" class="form-control" placeholder="kouame_yao" required />
+            <div class="field-error" id="err-username">
+              {% if form.username.errors %}{{ form.username.errors.0 }}{% endif %}
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Date de naissance</label>
+            <input type="date" name="date_naissance" class="form-control" />
+          </div>
+          <div style="grid-column:1/-1;">
+            <label class="form-label">Mot de passe <span style="color:#DD0B2F">*</span></label>
+            <div class="input-wrapper">
+              <input type="password" id="password1" name="password1" class="form-control" placeholder="Au moins 8 caractères" required />
+              <button type="button" class="input-icon-btn" onclick="togglePwd('password1','icon1')">
+                <i class="bi bi-eye" id="icon1"></i>
+              </button>
+            </div>
+          </div>
+          <div style="grid-column:1/-1;">
+            <label class="form-label">Confirmer le mot de passe <span style="color:#DD0B2F">*</span></label>
+            <div class="input-wrapper">
+              <input type="password" id="password2" name="password2" class="form-control" placeholder="Répétez le mot de passe" required />
+              <button type="button" class="input-icon-btn" onclick="togglePwd('password2','icon2')">
+                <i class="bi bi-eye" id="icon2"></i>
+              </button>
+            </div>
+            <div class="field-error" id="err-password"></div>
+          </div>
+        </div>
+        <div class="form-nav" style="justify-content:flex-end;border-top:none;padding-top:1rem;">
+          <button type="button" class="btn-next" onclick="goStep(2)">
+            Suivant <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 2 -->
+      <div class="form-section" id="section-2">
+        <div style="display:grid;gap:1rem;">
+          <div>
+            <label class="form-label">Email <span style="color:#DD0B2F">*</span></label>
+            <input type="email" name="email" class="form-control" placeholder="exemple@email.com" required />
+            <div class="field-error" id="err-email">
+              {% if form.email.errors %}{{ form.email.errors.0 }}{% endif %}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div>
+              <label class="form-label">Téléphone <span style="color:#DD0B2F">*</span></label>
+              <input type="tel" name="telephone" class="form-control" placeholder="+225 07 00 00 00 00" required />
+            </div>
+            <div>
+              <label class="form-label">Région</label>
+              <select name="region" class="form-select">
+                <option value="">-- Sélectionnez --</option>
+                <option>Abidjan</option>
+                <option>Bouaké</option>
+                <option>Yamoussoukro</option>
+                <option>San-Pédro</option>
+                <option>Daloa</option>
+                <option>Korhogo</option>
+                <option>Man</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-nav">
+          <button type="button" class="btn-prev" onclick="goStep(1)">
+            <i class="bi bi-arrow-left"></i> Retour
+          </button>
+          <button type="button" class="btn-next" onclick="goStep(3)">
+            Suivant <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ÉTAPE 3 -->
+      <div class="form-section" id="section-3">
+        <p style="font-size:0.85rem;color:#6b7280;margin-bottom:1.25rem;">
+          Vérifiez vos informations avant de créer votre compte.
+        </p>
+
+        <div class="summary-box" style="margin-bottom:1.5rem;">
+          <div class="summary-row">
+            <span class="s-label">Nom complet</span>
+            <span class="s-value" id="sum-nom">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="s-label">Nom d'utilisateur</span>
+            <span class="s-value" id="sum-username">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="s-label">Email</span>
+            <span class="s-value" id="sum-email">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="s-label">Téléphone</span>
+            <span class="s-value" id="sum-tel">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="s-label">Région</span>
+            <span class="s-value" id="sum-region">—</span>
+          </div>
+        </div>
+
+        <div class="cgu-row">
+          <input type="checkbox" id="cgu" required />
+          <label for="cgu">
+            J'accepte les <a href="#">conditions générales d'utilisation</a>
+            de COFINANCE CI
+          </label>
+        </div>
+
+        <div class="form-nav">
+          <button type="button" class="btn-prev" onclick="goStep(2)">
+            <i class="bi bi-arrow-left"></i> Retour
+          </button>
+          <button type="submit" class="btn-submit">
+            <i class="bi bi-check-circle-fill"></i> Créer mon compte
+          </button>
+        </div>
+      </div>
+
+    </form>
+
+    <div class="login-link">
+      Déjà inscrit ? <a href="{% url 'users:login' %}">Se connecter</a>
+    </div>
+  </div>
+
+  <script src="{% static 'js/register.js' %}"></script>
+</body>
+</html>

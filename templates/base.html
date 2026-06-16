@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}COFINANCE CI{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/base.css' %}" />
+  {% block extra_css %}{% endblock %}
+  <style>
+    .notif-dot {
+      position: absolute;
+      top: 4px; right: 4px;
+      width: 9px; height: 9px;
+      background: var(--red, #dd0b2f);
+      border-radius: 50%;
+      border: 2px solid #fff;
+      animation: pulse-dot 1.8s infinite;
+    }
+    @keyframes pulse-dot {
+      0%   { box-shadow: 0 0 0 0 rgba(221,11,47,0.6); }
+      70%  { box-shadow: 0 0 0 6px rgba(221,11,47,0); }
+      100% { box-shadow: 0 0 0 0 rgba(221,11,47,0); }
+    }
+    #notif-bell { position: relative; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar-cofci">
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <button class="nav-icon-btn d-md-none" id="sidebarToggle">
+        <i class="bi bi-list"></i>
+      </button>
+      <a href="{% url 'dashboard' %}" class="brand-logo">COFINANCE<span>CI</span></a>
+    </div>
+
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+      <a href="{% url 'notifications:liste' %}" class="nav-icon-btn" title="Notifications" id="notif-bell">
+        <i class="bi bi-bell"></i>
+        {% if notifications_non_lues %}
+        <span class="nav-badge" id="notif-badge">{{ notifications_non_lues }}</span>
+        <span class="notif-dot" id="notif-dot"></span>
+        {% else %}
+        <span class="nav-badge" id="notif-badge" style="display:none;">0</span>
+        <span class="notif-dot" id="notif-dot" style="display:none;"></span>
+        {% endif %}
+      </a>
+
+      <div class="nav-user">
+        <div class="nav-user-avatar">
+          {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+        </div>
+        <span class="nav-user-name">{{ user.get_full_name|default:user.username }}</span>
+      </div>
+
+      <a href="{% url 'users:logout' %}" class="btn-logout" title="Déconnexion">
+        <i class="bi bi-box-arrow-right"></i>
+      </a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Overlay mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ══ SIDEBAR ══ -->
+  {% if user.is_authenticated %}
+  <nav class="sidebar" id="sidebar">
+
+    {% if user.is_client %}
+    <span class="sidebar-section-label">Espace client</span>
+
+    <a href="{% url 'dashboard' %}" class="sidebar-link {% block nav_dashboard %}{% endblock %}">
+      <i class="bi bi-speedometer2"></i> Tableau de bord
+    </a>
+    <a href="{% url 'credits:liste' %}" class="sidebar-link {% block nav_credits %}{% endblock %}">
+      <i class="bi bi-cash-stack"></i> Mes crédits
+    </a>
+    <a href="{% url 'remboursements:liste' %}" class="sidebar-link {% block nav_remboursements %}{% endblock %}">
+      <i class="bi bi-calendar-check"></i> Remboursements
+    </a>
+    <a href="{% url 'assurances:liste' %}" class="sidebar-link {% block nav_assurances %}{% endblock %}">
+      <i class="bi bi-shield-check"></i> Mes assurances
+    </a>
+    <a href="{% url 'chat:liste' %}" class="sidebar-link {% block nav_chat %}{% endblock %}">
+      <i class="bi bi-chat-dots"></i> Support chat
+    </a>
+    {% endif %}
+
+    {% if user.is_admin or user.is_agent %}
+    <span class="sidebar-section-label">Administration</span>
+
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-link {% block nav_admin %}{% endblock %}">
+      <i class="bi bi-graph-up"></i> Tableau de bord
+    </a>
+    <a href="{% url 'credits:gestion' %}" class="sidebar-link {% block nav_gestion_credits %}{% endblock %}">
+      <i class="bi bi-folder2-open"></i> Dossiers crédits
+    </a>
+    <a href="{% url 'remboursements:gestion' %}" class="sidebar-link {% block nav_gestion_remboursements %}{% endblock %}">
+      <i class="bi bi-calendar-check"></i> Remboursements
+    </a>
+    <a href="{% url 'chat:agent' %}" class="sidebar-link {% block nav_agent_chat %}{% endblock %}">
+      <i class="bi bi-headset"></i> Support clients
+    </a>
+
+    {% if user.is_admin %}
+    <span class="sidebar-section-label">Gestion</span>
+    <a href="{% url 'gestion:utilisateurs' %}" class="sidebar-link {% block nav_gestion_users %}{% endblock %}">
+      <i class="bi bi-people"></i> Utilisateurs
+    </a>
+    <a href="{% url 'gestion:produits' %}" class="sidebar-link {% block nav_gestion_produits %}{% endblock %}">
+      <i class="bi bi-shield-plus"></i> Produits assurance
+    </a>
+    {% endif %}
+    {% endif %}
+
+    <span class="sidebar-section-label">Compte</span>
+    <a href="{% url 'users:profil' %}" class="sidebar-link {% block nav_profil %}{% endblock %}">
+      <i class="bi bi-person"></i> Mon profil
+    </a>
+  </nav>
+  {% endif %}
+
+  <!-- ══ CONTENU ══ -->
+  <main class="main-content {% if not user.is_authenticated %}ms-0{% endif %}">
+
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+      {% for message in messages %}
+      <div class="toast align-items-center text-white border-0 show
+          {% if message.tags == 'success' %}bg-success
+          {% elif message.tags == 'error' %}bg-danger
+          {% elif message.tags == 'warning' %}bg-warning text-dark
+          {% else %}bg-info{% endif %}"
+           role="alert" style="min-width:280px;">
+        <div class="d-flex">
+          <div class="toast-body fw-500">{{ message }}</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ══ BANNIÈRE ASSURANCES EXPIRANT ══ -->
+    {% if assurances_expirant %}
+    <div id="assurance-banner" style="background:linear-gradient(135deg,rgba(221,11,47,0.08),rgba(221,11,47,0.04));
+         border:1px solid rgba(221,11,47,0.2);border-radius:12px;padding:0.85rem 1.25rem;
+         margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+      <i class="bi bi-shield-exclamation" style="color:var(--red);font-size:1.3rem;flex-shrink:0;"></i>
+      <div style="flex:1;min-width:200px;">
+        <div style="font-weight:700;font-size:0.88rem;color:var(--red);margin-bottom:0.15rem;">
+          {% if assurances_expirant|length == 1 %}
+            Votre assurance « {{ assurances_expirant.0.produit.nom }} » expire dans {{ assurances_expirant.0.jours_restants }} jour{{ assurances_expirant.0.jours_restants|pluralize }}
+          {% else %}
+            {{ assurances_expirant|length }} de vos assurances expirent bientôt
+          {% endif %}
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-muted);">
+          Renouvelez votre couverture pour rester protégé(e).
+        </div>
+      </div>
+      <div style="display:flex;gap:0.6rem;align-items:center;">
+        <a href="{% url 'assurances:liste' %}" class="btn-cofci-red"
+           style="padding:0.35rem 0.9rem;font-size:0.8rem;white-space:nowrap;">
+          <i class="bi bi-arrow-repeat"></i> Renouveler
+        </a>
+        <button onclick="document.getElementById('assurance-banner').style.display='none'"
+                style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1.1rem;padding:0.2rem;">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/base.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+
+  {% if user.is_authenticated %}
+  <script>
+  (function () {
+    let lastCount = {{ notifications_non_lues|default:0 }};
+    let audioCtx  = null;
+    let audioUnlocked = false;
+
+    // ── Créer / débloquer l'AudioContext au premier geste utilisateur ──
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // Jouer un silence pour débloquer le contexte
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+        audioUnlocked = true;
+      } catch (e) {}
+    }
+    document.addEventListener('click',     unlockAudio, { once: false });
+    document.addEventListener('keydown',   unlockAudio, { once: false });
+    document.addEventListener('touchstart',unlockAudio, { once: false });
+
+    // ── Son de notification ──
+    function playNotifSound() {
+      if (!audioCtx || audioCtx.state === 'suspended') return;
+      try {
+        const osc  = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(660, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.35);
+      } catch (e) {}
+    }
+
+    // ── Mise à jour du badge + point rouge ──
+    function updateBadge(count) {
+      const badge = document.getElementById('notif-badge');
+      const dot   = document.getElementById('notif-dot');
+      if (!badge || !dot) return;
+      if (count > 0) {
+        badge.textContent = count;
+        badge.style.display = '';
+        dot.style.display = '';
+      } else {
+        badge.style.display = 'none';
+        dot.style.display = 'none';
+      }
+    }
+
+    // ── Polling toutes les 30 secondes ──
+    function poll() {
+      fetch("{% url 'notifications:count' %}", { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(data => {
+          const newCount = data.count || 0;
+          if (newCount > lastCount) {
+            playNotifSound();
+          }
+          lastCount = newCount;
+          updateBadge(newCount);
+        })
+        .catch(() => {});
+    }
+
+    setInterval(poll, 30000);
+  })();
+  </script>
+  {% endif %}
+</body>
+</html>

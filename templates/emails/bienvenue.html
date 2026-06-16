@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bienvenue sur COFINANCE CI</title>
+</head>
+<body style="margin:0;padding:0;background:#0f172a;font-family:'Segoe UI',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0f172a;padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#1e40af,#7c3aed);border-radius:16px 16px 0 0;padding:40px 40px 30px;text-align:center;">
+              <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:50%;width:64px;height:64px;line-height:64px;font-size:28px;margin-bottom:16px;">🏦</div>
+              <h1 style="margin:0;color:#ffffff;font-size:26px;font-weight:700;letter-spacing:-0.5px;">COFINANCE CI</h1>
+              <p style="margin:6px 0 0;color:rgba(255,255,255,0.7);font-size:13px;">Plateforme de microfinance</p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="background:#1e293b;padding:40px;">
+              <h2 style="margin:0 0 16px;color:#f1f5f9;font-size:22px;font-weight:600;">
+                Bienvenue, {{ user.first_name }} ! 🎉
+              </h2>
+              <p style="margin:0 0 20px;color:#94a3b8;font-size:15px;line-height:1.7;">
+                Votre compte client a été créé avec succès sur la plateforme <strong style="color:#60a5fa;">COFINANCE CI</strong>.
+                Vous pouvez dès maintenant accéder à tous nos services de microfinance.
+              </p>
+
+              <!-- Compte info -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#0f172a;border-radius:12px;padding:0;margin-bottom:28px;overflow:hidden;">
+                <tr>
+                  <td style="padding:20px 24px;border-bottom:1px solid #1e293b;">
+                    <span style="color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Nom complet</span><br>
+                    <span style="color:#f1f5f9;font-size:15px;font-weight:500;">{{ user.get_full_name }}</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:20px 24px;border-bottom:1px solid #1e293b;">
+                    <span style="color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Identifiant</span><br>
+                    <span style="color:#f1f5f9;font-size:15px;font-weight:500;">{{ user.username }}</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:20px 24px;">
+                    <span style="color:#64748b;font-size:12px;text-transform:uppercase;letter-spacing:1px;">Email</span><br>
+                    <span style="color:#f1f5f9;font-size:15px;font-weight:500;">{{ user.email }}</span>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Services -->
+              <p style="margin:0 0 16px;color:#94a3b8;font-size:14px;">Avec COFINANCE CI vous pouvez :</p>
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td width="33%" style="padding:0 4px 0 0;text-align:center;">
+                    <div style="background:#1e3a5f;border-radius:10px;padding:16px 10px;">
+                      <div style="font-size:24px;margin-bottom:6px;">💳</div>
+                      <div style="color:#60a5fa;font-size:12px;font-weight:600;">Demander un crédit</div>
+                    </div>
+                  </td>
+                  <td width="33%" style="padding:0 4px;text-align:center;">
+                    <div style="background:#2d1b69;border-radius:10px;padding:16px 10px;">
+                      <div style="font-size:24px;margin-bottom:6px;">🛡️</div>
+                      <div style="color:#a78bfa;font-size:12px;font-weight:600;">Souscrire une assurance</div>
+                    </div>
+                  </td>
+                  <td width="33%" style="padding:0 0 0 4px;text-align:center;">
+                    <div style="background:#0f2d1f;border-radius:10px;padding:16px 10px;">
+                      <div style="font-size:24px;margin-bottom:6px;">💬</div>
+                      <div style="color:#34d399;font-size:12px;font-weight:600;">Chat avec un agent</div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <div style="text-align:center;margin-top:32px;">
+                <a href="http://127.0.0.1:8000/" style="display:inline-block;background:linear-gradient(135deg,#1e40af,#7c3aed);color:#ffffff;text-decoration:none;padding:14px 36px;border-radius:8px;font-size:15px;font-weight:600;letter-spacing:0.3px;">
+                  Accéder à mon espace →
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#0f172a;border-radius:0 0 16px 16px;padding:24px 40px;text-align:center;border-top:1px solid #1e293b;">
+              <p style="margin:0;color:#475569;font-size:12px;line-height:1.6;">
+                Cet email a été envoyé automatiquement. Ne pas répondre à ce message.<br>
+                © {{ annee }} COFINANCE CI — Abidjan, Côte d'Ivoire
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

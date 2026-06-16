@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mon profil — COFINANCE CI{% endblock %}
+{% block nav_profil %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Mon profil</h4>
+    <p>Gérez vos informations personnelles</p>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:300px 1fr;gap:1.5rem;align-items:start;">
+
+  <!-- Carte profil -->
+  <div class="card" style="overflow:hidden;">
+    <div class="profil-avatar-zone">
+      <div class="profil-avatar">
+        {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+      </div>
+      <div class="profil-name">{{ user.get_full_name|default:user.username }}</div>
+      <div class="profil-role">@{{ user.username }}</div>
+      <span class="role-badge {{ user.role|lower }}">{{ user.get_role_display }}</span>
+    </div>
+    <div style="padding:1.25rem;">
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.85rem;">
+          <i class="bi bi-envelope" style="color:var(--blue);width:16px;"></i>
+          <span style="color:var(--text-muted);">{{ user.email|default:"Non renseigné" }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.85rem;">
+          <i class="bi bi-phone" style="color:var(--blue);width:16px;"></i>
+          <span style="color:var(--text-muted);">{{ user.telephone|default:"Non renseigné" }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.85rem;">
+          <i class="bi bi-geo-alt" style="color:var(--blue);width:16px;"></i>
+          <span style="color:var(--text-muted);">{{ user.region|default:"Non renseignée" }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.85rem;">
+          <i class="bi bi-calendar" style="color:var(--blue);width:16px;"></i>
+          <span style="color:var(--text-muted);">
+            Membre depuis {{ user.date_joined|date:"F Y" }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire de modification -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <h5><i class="bi bi-person-gear me-2"></i>Modifier mes informations</h5>
+      <p>Les modifications sont sauvegardées immédiatement</p>
+    </div>
+    <div class="form-card-body">
+      <form method="post" action="{% url 'users:profil' %}">
+        {% csrf_token %}
+
+        <p class="form-section-title">Identité</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Prénom</label>
+            <input type="text" name="first_name" class="field-input" value="{{ user.first_name }}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Nom</label>
+            <input type="text" name="last_name" class="field-input" value="{{ user.last_name }}" />
+          </div>
+        </div>
+
+        <p class="form-section-title" style="margin-top:1.5rem;">Contact</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Email</label>
+            <input type="email" name="email" class="field-input" value="{{ user.email }}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Téléphone</label>
+            <input type="tel" name="telephone" class="field-input" value="{{ user.telephone }}" placeholder="+225 07 00 00 00 00" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Région</label>
+            <select name="region" class="field-input">
+              <option value="">-- Sélectionnez --</option>
+              <option {% if user.region == "Abidjan" %}selected{% endif %}>Abidjan</option>
+              <option {% if user.region == "Bouaké" %}selected{% endif %}>Bouaké</option>
+              <option {% if user.region == "Yamoussoukro" %}selected{% endif %}>Yamoussoukro</option>
+              <option {% if user.region == "San-Pédro" %}selected{% endif %}>San-Pédro</option>
+              <option {% if user.region == "Daloa" %}selected{% endif %}>Daloa</option>
+              <option {% if user.region == "Korhogo" %}selected{% endif %}>Korhogo</option>
+              <option {% if user.region == "Man" %}selected{% endif %}>Man</option>
+              <option {% if user.region == "Autre" %}selected{% endif %}>Autre</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Date de naissance</label>
+            <input type="date" name="date_naissance" class="field-input"
+              value="{% if user.date_naissance %}{{ user.date_naissance|date:'Y-m-d' }}{% endif %}" />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--gray-2);">
+          <button type="submit" class="btn-cofci-blue">
+            <i class="bi bi-check-circle"></i> Sauvegarder les modifications
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

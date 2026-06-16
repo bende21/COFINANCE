@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Support clients — COFINANCE CI{% endblock %}
+{% block nav_agent_chat %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Support clients</h4>
+    <p>{{ conversations|length }} conversation{{ conversations|length|pluralize }} ouverte{{ conversations|length|pluralize }}</p>
+  </div>
+</div>
+
+<div class="chat-container">
+  <!-- Liste des conversations -->
+  <div class="chat-sidebar">
+    <div class="chat-sidebar-header">
+      <span>Conversations</span>
+      <span style="font-size:0.75rem;background:var(--red);color:#fff;padding:0.15rem 0.5rem;border-radius:6px;">
+        {{ conversations|length }}
+      </span>
+    </div>
+    <div style="overflow-y:auto;flex:1;">
+      {% for conv in conversations %}
+      <a href="{% url 'chat:conversation' conv.id %}" style="text-decoration:none;">
+        <div class="chat-conv-item {% if active_conv and active_conv.id == conv.id %}active{% endif %}">
+          <div class="chat-avatar" style="width:38px;height:38px;font-size:0.75rem;">
+            {{ conv.client.first_name|slice:":1" }}{{ conv.client.last_name|slice:":1" }}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="chat-conv-name">{{ conv.client.get_full_name }}</div>
+            <div class="chat-conv-last">{{ conv.sujet|default:"Demande de support" }}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.3rem;">
+            <span class="chat-conv-time">{{ conv.cree_le|date:"H:i" }}</span>
+            <span class="badge badge-{{ conv.statut|lower }}" style="font-size:0.65rem;">{{ conv.get_statut_display }}</span>
+          </div>
+        </div>
+      </a>
+      {% empty %}
+      <div style="padding:2rem;text-align:center;color:var(--text-muted);font-size:0.85rem;">
+        <i class="bi bi-chat-square-dots" style="font-size:2rem;display:block;margin-bottom:0.5rem;opacity:0.3;"></i>
+        Aucune conversation ouverte
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Zone centrale -->
+  <div class="chat-main" style="align-items:center;justify-content:center;background:#f8fafc;">
+    <div style="text-align:center;color:var(--text-muted);">
+      <i class="bi bi-cursor-text" style="font-size:3rem;display:block;margin-bottom:1rem;opacity:0.2;"></i>
+      <p style="font-size:0.9rem;">Sélectionnez une conversation pour commencer</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gestion utilisateurs — COFINANCE CI{% endblock %}
+{% block nav_gestion_users %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Gestion des utilisateurs</h4>
+    <p>{{ stats.total }} compte{{ stats.total|pluralize }} enregistré{{ stats.total|pluralize }}</p>
+  </div>
+  <a href="{% url 'gestion:utilisateur_creer' %}" class="btn-cofci-red">
+    <i class="bi bi-person-plus"></i> Nouvel utilisateur
+  </a>
+</div>
+
+<!-- Stats rapides -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;">
+  <div class="stat-card bg-cofci-blue">
+    <div class="stat-label">Clients</div>
+    <div class="stat-value">{{ stats.clients }}</div>
+    <i class="bi bi-person stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-orange">
+    <div class="stat-label">Agents</div>
+    <div class="stat-value">{{ stats.agents }}</div>
+    <i class="bi bi-person-badge stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-red">
+    <div class="stat-label">Administrateurs</div>
+    <div class="stat-value">{{ stats.admins }}</div>
+    <i class="bi bi-shield-lock stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-green">
+    <div class="stat-label">Comptes actifs</div>
+    <div class="stat-value">{{ stats.actifs }}</div>
+    <i class="bi bi-check-circle stat-icon"></i>
+  </div>
+</div>
+
+<!-- Filtres -->
+<div class="filter-bar">
+  <form method="get" style="display:flex;gap:1rem;flex:1;flex-wrap:wrap;">
+    <input type="text" name="q" value="{{ search }}" class="form-control"
+           placeholder="🔍 Nom, username, email…" style="flex:1;min-width:200px;" />
+    <select name="role" class="form-select" style="min-width:160px;">
+      <option value="">Tous les rôles</option>
+      <option value="CLIENT"  {% if role_filtre == 'CLIENT' %}selected{% endif %}>Clients</option>
+      <option value="AGENT"   {% if role_filtre == 'AGENT' %}selected{% endif %}>Agents</option>
+      <option value="ADMIN"   {% if role_filtre == 'ADMIN' %}selected{% endif %}>Admins</option>
+    </select>
+    <button type="submit" class="btn-cofci-blue" style="padding:0.5rem 1.1rem;">
+      <i class="bi bi-funnel"></i> Filtrer
+    </button>
+    {% if search or role_filtre %}
+    <a href="{% url 'gestion:utilisateurs' %}" class="btn-outline" style="padding:0.5rem 1rem;">
+      <i class="bi bi-x"></i> Réinitialiser
+    </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Région</th>
+          <th>Rôle</th>
+          <th>Statut</th>
+          <th>Inscrit le</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div class="chat-avatar" style="width:36px;height:36px;font-size:0.75rem;
+                {% if not u.is_active %}opacity:0.4;{% endif %}">
+                {{ u.first_name|slice:":1" }}{{ u.last_name|slice:":1" }}
+              </div>
+              <div>
+                <div style="font-weight:600;font-size:0.875rem;">{{ u.get_full_name|default:u.username }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:0.82rem;color:var(--text-muted);">{{ u.username }}</td>
+          <td style="font-size:0.82rem;">{{ u.email|default:"—" }}</td>
+          <td style="font-size:0.82rem;">{{ u.telephone|default:"—" }}</td>
+          <td style="font-size:0.82rem;">{{ u.region|default:"—" }}</td>
+          <td>
+            <span style="font-size:0.72rem;font-weight:700;padding:0.25em 0.65em;border-radius:6px;
+              {% if u.role == 'ADMIN' %}background:rgba(221,11,47,0.1);color:var(--red);
+              {% elif u.role == 'AGENT' %}background:rgba(245,158,11,0.1);color:#d97706;
+              {% else %}background:rgba(24,99,220,0.1);color:var(--blue);{% endif %}">
+              {{ u.get_role_display }}
+            </span>
+          </td>
+          <td>
+            {% if u.is_active %}
+            <span style="font-size:0.72rem;font-weight:600;padding:0.25em 0.65em;border-radius:6px;background:rgba(22,163,74,0.1);color:#16a34a;">
+              <i class="bi bi-circle-fill" style="font-size:0.5rem;vertical-align:middle;"></i> Actif
+            </span>
+            {% else %}
+            <span style="font-size:0.72rem;font-weight:600;padding:0.25em 0.65em;border-radius:6px;background:rgba(107,114,128,0.1);color:#6b7280;">
+              <i class="bi bi-circle" style="font-size:0.5rem;vertical-align:middle;"></i> Inactif
+            </span>
+            {% endif %}
+          </td>
+          <td style="font-size:0.78rem;color:var(--text-muted);">{{ u.date_joined|date:"d/m/Y" }}</td>
+          <td>
+            <div style="display:flex;gap:0.4rem;">
+              <a href="{% url 'gestion:utilisateur_modifier' u.id %}" class="btn-outline"
+                 style="padding:0.3rem 0.65rem;font-size:0.75rem;" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+              {% if u != request.user %}
+              <form method="post" action="{% url 'gestion:toggle_user' u.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-outline" style="padding:0.3rem 0.65rem;font-size:0.75rem;
+                  {% if u.is_active %}color:#d97706;border-color:rgba(245,158,11,0.3);
+                  {% else %}color:#16a34a;border-color:rgba(22,163,74,0.3);{% endif %}"
+                  title="{% if u.is_active %}Désactiver{% else %}Activer{% endif %}">
+                  <i class="bi bi-{% if u.is_active %}pause-circle{% else %}play-circle{% endif %}"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state" style="padding:3rem;">
+              <i class="bi bi-people"></i>
+              <p>Aucun utilisateur trouvé.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

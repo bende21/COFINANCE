@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gestion des dossiers — COFINANCE CI{% endblock %}
+{% block nav_gestion_credits %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Gestion des dossiers crédits</h4>
+    <p>Traitez et suivez les demandes de vos clients</p>
+  </div>
+</div>
+
+<!-- Filtres -->
+<div class="filter-bar">
+  <input type="text" class="form-control" placeholder="🔍 Nom client, référence…" id="searchInput" />
+  <select class="form-select" id="filterStatut">
+    <option value="">Tous les statuts</option>
+    <option value="SOUMISE">Soumise</option>
+    <option value="EN_ANALYSE">En analyse</option>
+    <option value="APPROUVEE">Approuvée</option>
+    <option value="DECAISSEE">Décaissée</option>
+    <option value="REJETEE">Rejetée</option>
+  </select>
+  <select class="form-select" id="filterPeriode">
+    <option value="">Toutes les périodes</option>
+    <option value="today">Aujourd'hui</option>
+    <option value="week">Cette semaine</option>
+    <option value="month">Ce mois</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0" id="gestionTable">
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Client</th>
+          <th>Montant</th>
+          <th>Durée</th>
+          <th>Score</th>
+          <th>Statut</th>
+          <th>Soumis le</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for credit in credits %}
+        <tr class="credit-row" data-statut="{{ credit.statut }}">
+          <td><span style="font-weight:700;color:var(--blue);">#{{ credit.id }}</span></td>
+          <td>
+            <div style="font-weight:600;font-size:0.875rem;">{{ credit.client.get_full_name }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ credit.client.telephone }}</div>
+          </td>
+          <td style="font-weight:600;">{{ credit.montant_demande|floatformat:0 }} <small class="text-muted">FCFA</small></td>
+          <td>{{ credit.duree_mois }} mois</td>
+          <td>
+            {% if credit.score_eligibilite %}
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div class="progress-bar-custom" style="width:50px;">
+                <div class="progress-bar-fill" style="width:{{ credit.score_eligibilite }}%;"></div>
+              </div>
+              <span style="font-size:0.8rem;font-weight:600;">{{ credit.score_eligibilite }}</span>
+            </div>
+            {% else %}—{% endif %}
+          </td>
+          <td><span class="badge badge-{{ credit.statut|lower }}">{{ credit.get_statut_display }}</span></td>
+          <td style="font-size:0.8rem;color:var(--text-muted);">{{ credit.cree_le|date:"d/m/Y" }}</td>
+          <td>
+            <div style="display:flex;gap:0.4rem;">
+              {% if credit.statut == 'SOUMISE' %}
+              <form method="post" action="{% url 'credits:gestion' %}">
+                {% csrf_token %}
+                <input type="hidden" name="credit_id" value="{{ credit.id }}" />
+                <input type="hidden" name="action" value="EN_ANALYSE" />
+                <button type="submit" class="btn-cofci-blue" style="padding:0.3rem 0.7rem;font-size:0.75rem;">
+                  <i class="bi bi-search"></i> Analyser
+                </button>
+              </form>
+              {% elif credit.statut == 'EN_ANALYSE' %}
+              <form method="post" action="{% url 'credits:gestion' %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="credit_id" value="{{ credit.id }}" />
+                <input type="hidden" name="action" value="APPROUVEE" />
+                <button type="submit" class="btn-cofci-red" style="padding:0.3rem 0.7rem;font-size:0.75rem;background:linear-gradient(135deg,#16a34a,#0d7a33);">
+                  <i class="bi bi-check-circle"></i> Approuver
+                </button>
+              </form>
+              <form method="post" action="{% url 'credits:gestion' %}" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="credit_id" value="{{ credit.id }}" />
+                <input type="hidden" name="action" value="REJETEE" />
+                <button type="submit" class="btn-cofci-red" style="padding:0.3rem 0.7rem;font-size:0.75rem;">
+                  <i class="bi bi-x-circle"></i> Rejeter
+                </button>
+              </form>
+              {% elif credit.statut == 'APPROUVEE' %}
+              <form method="post" action="{% url 'credits:gestion' %}">
+                {% csrf_token %}
+                <input type="hidden" name="credit_id" value="{{ credit.id }}" />
+                <input type="hidden" name="action" value="DECAISSEE" />
+                <button type="submit" class="btn-cofci-blue" style="padding:0.3rem 0.7rem;font-size:0.75rem;background:linear-gradient(135deg,#7c3aed,#5b21b6);">
+                  <i class="bi bi-bank"></i> Décaisser
+                </button>
+              </form>
+              {% endif %}
+              <a href="{% url 'credits:detail' credit.id %}" class="btn-outline" style="padding:0.3rem 0.7rem;font-size:0.75rem;">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state" style="padding:3rem;">
+              <i class="bi bi-inbox"></i>
+              <p>Aucun dossier de crédit.</p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('searchInput')?.addEventListener('input', filterTable);
+  document.getElementById('filterStatut')?.addEventListener('change', filterTable);
+
+  function filterTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const statut = document.getElementById('filterStatut').value;
+    document.querySelectorAll('.credit-row').forEach(row => {
+      const txt = row.textContent.toLowerCase();
+      row.style.display = txt.includes(search) && (!statut || row.dataset.statut === statut) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

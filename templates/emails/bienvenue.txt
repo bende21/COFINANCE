@@ -1,0 +1,10 @@
+Bienvenue sur COFINANCE CI, {{ user.first_name }} !
+
+Votre compte client a été créé avec succès.
+
+Identifiant : {{ user.username }}
+Email       : {{ user.email }}
+
+Connectez-vous sur : http://127.0.0.1:8000/
+
+© {{ annee }} COFINANCE CI — Abidjan, Côte d'Ivoire

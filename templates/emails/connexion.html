@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nouvelle connexion — COFINANCE CI</title>
+</head>
+<body style="margin:0;padding:0;background:#0f172a;font-family:'Segoe UI',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#0f172a;padding:40px 20px;">
+    <tr>
+      <td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#1e40af,#7c3aed);border-radius:16px 16px 0 0;padding:32px 40px;text-align:center;">
+              <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">COFINANCE CI</h1>
+              <p style="margin:6px 0 0;color:rgba(255,255,255,0.7);font-size:13px;">Alerte de sécurité</p>
+            </td>
+          </tr>
+
+          <!-- Alert banner -->
+          <tr>
+            <td style="background:#1e3a5f;padding:16px 40px;text-align:center;">
+              <span style="font-size:20px;">🔐</span>
+              <span style="color:#60a5fa;font-size:14px;font-weight:600;margin-left:8px;">Nouvelle connexion détectée sur votre compte</span>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="background:#1e293b;padding:36px 40px;">
+              <p style="margin:0 0 20px;color:#94a3b8;font-size:15px;line-height:1.7;">
+                Bonjour <strong style="color:#f1f5f9;">{{ user.first_name }}</strong>,<br>
+                une connexion vient d'être effectuée sur votre compte COFINANCE CI.
+              </p>
+
+              <!-- Détails connexion -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="background:#0f172a;border-radius:12px;overflow:hidden;margin-bottom:24px;">
+                <tr>
+                  <td colspan="2" style="padding:16px 24px 8px;background:#172033;">
+                    <span style="color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Détails de la connexion</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 24px;color:#64748b;font-size:13px;width:40%;border-top:1px solid #1e293b;">Date et heure</td>
+                  <td style="padding:12px 24px;color:#f1f5f9;font-size:13px;font-weight:500;border-top:1px solid #1e293b;">{{ horodatage|date:"d/m/Y à H:i" }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 24px;color:#64748b;font-size:13px;border-top:1px solid #1e293b;">Adresse IP</td>
+                  <td style="padding:12px 24px;font-size:13px;border-top:1px solid #1e293b;">
+                    <span style="background:#1e3a5f;color:#60a5fa;padding:2px 10px;border-radius:20px;font-weight:600;">{{ ip }}</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 24px;color:#64748b;font-size:13px;border-top:1px solid #1e293b;">Navigateur</td>
+                  <td style="padding:12px 24px;color:#94a3b8;font-size:12px;border-top:1px solid #1e293b;">{{ user_agent|truncatechars:60 }}</td>
+                </tr>
+              </table>
+
+              <!-- Message sécurité -->
+              <div style="background:#0f2d1f;border-left:4px solid #10b981;border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:24px;">
+                <p style="margin:0;color:#34d399;font-size:13px;line-height:1.6;">
+                  ✅ Si c'est bien vous, vous pouvez ignorer cet email.<br>
+                  ⚠️ Si vous n'êtes pas à l'origine de cette connexion, changez immédiatement votre mot de passe.
+                </p>
+              </div>
+
+              <div style="text-align:center;">
+                <a href="http://127.0.0.1:8000/accounts/changer-mot-de-passe/" style="display:inline-block;background:linear-gradient(135deg,#dc2626,#9333ea);color:#ffffff;text-decoration:none;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:600;">
+                  🔒 Changer mon mot de passe
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#0f172a;border-radius:0 0 16px 16px;padding:24px 40px;text-align:center;border-top:1px solid #1e293b;">
+              <p style="margin:0;color:#475569;font-size:12px;line-height:1.6;">
+                Cet email a été envoyé automatiquement. Ne pas répondre à ce message.<br>
+                © {{ annee }} COFINANCE CI — Abidjan, Côte d'Ivoire
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

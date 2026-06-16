@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mes crédits — COFINANCE CI{% endblock %}
+{% block nav_credits %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Mes crédits</h4>
+    <p>Suivez l'avancement de vos demandes de crédit</p>
+  </div>
+  <a href="{% url 'credits:nouvelle' %}" class="btn-cofci-red">
+    <i class="bi bi-plus-circle"></i> Nouvelle demande
+  </a>
+</div>
+
+<!-- Filtre -->
+<div class="filter-bar">
+  <input type="text" class="form-control" placeholder="🔍 Rechercher…" id="searchInput" />
+  <select class="form-select" id="filterStatut">
+    <option value="">Tous les statuts</option>
+    <option value="SOUMISE">Soumise</option>
+    <option value="EN_ANALYSE">En analyse</option>
+    <option value="APPROUVEE">Approuvée</option>
+    <option value="DECAISSEE">Décaissée</option>
+    <option value="REJETEE">Rejetée</option>
+  </select>
+</div>
+
+{% if credits %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table mb-0" id="creditsTable">
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Montant demandé</th>
+          <th>Durée</th>
+          <th>Périodicité</th>
+          <th>Score</th>
+          <th>Statut</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for credit in credits %}
+        <tr class="credit-row" data-statut="{{ credit.statut }}">
+          <td>
+            <span style="font-weight:700;color:var(--blue);">#{{ credit.id }}</span>
+          </td>
+          <td>
+            <span style="font-weight:600;">{{ credit.montant_demande|floatformat:0 }} <small class="text-muted">FCFA</small></span>
+          </td>
+          <td>{{ credit.duree_mois }} mois</td>
+          <td>{{ credit.get_periodicite_display }}</td>
+          <td>
+            {% if credit.score_eligibilite %}
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <div class="progress-bar-custom" style="width:60px;">
+                <div class="progress-bar-fill" style="width:{{ credit.score_eligibilite }}%;"></div>
+              </div>
+              <span style="font-size:0.8rem;font-weight:600;">{{ credit.score_eligibilite }}/100</span>
+            </div>
+            {% else %}
+            <span class="text-muted" style="font-size:0.8rem;">—</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-{{ credit.statut|lower }}">{{ credit.get_statut_display }}</span></td>
+          <td style="color:var(--text-muted);font-size:0.82rem;">{{ credit.cree_le|date:"d/m/Y" }}</td>
+          <td>
+            <a href="{% url 'credits:detail' credit.id %}" class="btn-outline" style="padding:0.3rem 0.75rem;font-size:0.78rem;">
+              <i class="bi bi-eye"></i> Détail
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="bi bi-inbox"></i>
+    <p>Vous n'avez pas encore de demande de crédit.</p>
+    <a href="{% url 'credits:nouvelle' %}" class="btn-cofci-red">
+      <i class="bi bi-plus-circle"></i> Faire ma première demande
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('searchInput')?.addEventListener('input', filterTable);
+  document.getElementById('filterStatut')?.addEventListener('change', filterTable);
+
+  function filterTable() {
+    const search  = document.getElementById('searchInput').value.toLowerCase();
+    const statut  = document.getElementById('filterStatut').value;
+    document.querySelectorAll('.credit-row').forEach(row => {
+      const txt = row.textContent.toLowerCase();
+      const matchSearch = txt.includes(search);
+      const matchStatut = !statut || row.dataset.statut === statut;
+      row.style.display = matchSearch && matchStatut ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

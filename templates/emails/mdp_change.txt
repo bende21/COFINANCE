@@ -1,0 +1,10 @@
+Mot de passe modifié — COFINANCE CI
+
+Bonjour {{ user.first_name }},
+
+Le mot de passe de votre compte a été modifié le {{ horodatage|date:"d/m/Y à H:i" }}.
+
+Si vous n'avez pas effectué cette modification, contactez-nous immédiatement via le chat :
+http://127.0.0.1:8000/chat/
+
+© {{ annee }} COFINANCE CI — Abidjan, Côte d'Ivoire

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Produits assurance — COFINANCE CI{% endblock %}
+{% block nav_gestion_produits %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Produits d'assurance</h4>
+    <p>{{ produits|length }} produit{{ produits|length|pluralize }} au catalogue</p>
+  </div>
+  <a href="{% url 'gestion:produit_creer' %}" class="btn-cofci-red">
+    <i class="bi bi-plus-circle"></i> Nouveau produit
+  </a>
+</div>
+
+{% if produits %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem;">
+  {% for produit in produits %}
+  <div class="assurance-card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+      <div style="width:48px;height:48px;border-radius:12px;
+        background:{% if produit.type_assurance == 'VIE' %}rgba(22,163,74,0.1){% else %}rgba(221,11,47,0.1){% endif %};
+        display:flex;align-items:center;justify-content:center;font-size:1.4rem;">
+        <i class="bi bi-{% if produit.type_assurance == 'VIE' %}shield-check{% else %}heart-pulse{% endif %}"
+           style="color:{% if produit.type_assurance == 'VIE' %}#16a34a{% else %}var(--red){% endif %};"></i>
+      </div>
+      <div style="display:flex;gap:0.4rem;align-items:center;">
+        {% if produit.actif %}
+        <span style="font-size:0.7rem;font-weight:600;padding:0.2em 0.6em;border-radius:6px;background:rgba(22,163,74,0.1);color:#16a34a;">
+          Actif
+        </span>
+        {% else %}
+        <span style="font-size:0.7rem;font-weight:600;padding:0.2em 0.6em;border-radius:6px;background:rgba(107,114,128,0.1);color:#6b7280;">
+          Inactif
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="font-weight:700;font-size:1rem;margin-bottom:0.2rem;">{{ produit.nom }}</div>
+    <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:1rem;">
+      {{ produit.get_type_assurance_display }}
+    </div>
+    <div style="font-size:0.82rem;color:var(--text-muted);line-height:1.5;margin-bottom:1.25rem;">
+      {{ produit.description|truncatechars:90 }}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem;">
+      <div style="background:var(--gray);border-radius:8px;padding:0.75rem;">
+        <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:0.2rem;">Prime mensuelle</div>
+        <div style="font-weight:700;font-size:0.9rem;">{{ produit.prime_mensuelle|floatformat:0 }} FCFA</div>
+      </div>
+      <div style="background:var(--gray);border-radius:8px;padding:0.75rem;">
+        <div style="font-size:0.68rem;color:var(--text-muted);margin-bottom:0.2rem;">Capital garanti</div>
+        <div style="font-weight:700;font-size:0.9rem;">{{ produit.capital_garanti|floatformat:0 }} FCFA</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:0.5rem;padding-top:1rem;border-top:1px solid var(--gray-2);">
+      <a href="{% url 'gestion:produit_modifier' produit.id %}" class="btn-cofci-blue"
+         style="flex:1;justify-content:center;font-size:0.8rem;padding:0.4rem 0.75rem;">
+        <i class="bi bi-pencil"></i> Modifier
+      </a>
+      <form method="post" action="{% url 'gestion:toggle_produit' produit.id %}" style="flex:0;">
+        {% csrf_token %}
+        <button type="submit" class="btn-outline"
+          style="padding:0.4rem 0.75rem;font-size:0.8rem;
+          {% if produit.actif %}color:#d97706;border-color:rgba(245,158,11,0.3);{% else %}color:#16a34a;border-color:rgba(22,163,74,0.3);{% endif %}"
+          title="{% if produit.actif %}Désactiver{% else %}Activer{% endif %}">
+          <i class="bi bi-{% if produit.actif %}pause-circle{% else %}play-circle{% endif %}"></i>
+          {% if produit.actif %}Désactiver{% else %}Activer{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="bi bi-shield-x"></i>
+    <p>Aucun produit d'assurance créé pour le moment.</p>
+    <a href="{% url 'gestion:produit_creer' %}" class="btn-cofci-red">
+      <i class="bi bi-plus-circle"></i> Créer le premier produit
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

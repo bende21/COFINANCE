@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Remboursements — COFINANCE CI{% endblock %}
+{% block nav_gestion_remboursements %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Suivi des remboursements</h4>
+    <p>{{ clients_data|length }} client{{ clients_data|length|pluralize }} avec des échéances</p>
+  </div>
+</div>
+
+<!-- Stats globales -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;">
+  <div class="stat-card bg-cofci-orange">
+    <div class="stat-label">En attente</div>
+    <div class="stat-value">{{ stats.en_attente }}</div>
+    <div class="stat-sub">échéances à venir</div>
+    <i class="bi bi-hourglass stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-green">
+    <div class="stat-label">Payées</div>
+    <div class="stat-value">{{ stats.payees }}</div>
+    <div class="stat-sub">échéances réglées</div>
+    <i class="bi bi-check-circle stat-icon"></i>
+  </div>
+  <div class="stat-card bg-cofci-red">
+    <div class="stat-label">En retard</div>
+    <div class="stat-value">{{ stats.en_retard }}</div>
+    <div class="stat-sub">à régulariser</div>
+    <i class="bi bi-exclamation-triangle stat-icon"></i>
+  </div>
+</div>
+
+<!-- Recherche -->
+<div class="filter-bar" style="margin-bottom:1.5rem;">
+  <form method="get" style="display:flex;gap:1rem;flex:1;flex-wrap:wrap;">
+    <input type="text" name="q" value="{{ search }}" class="form-control"
+           placeholder="Rechercher un client…" style="flex:1;min-width:200px;" />
+    <button type="submit" class="btn-cofci-blue" style="padding:0.5rem 1.1rem;">
+      <i class="bi bi-search"></i> Rechercher
+    </button>
+    {% if search %}
+    <a href="{% url 'remboursements:gestion' %}" class="btn-outline" style="padding:0.5rem 1rem;">
+      <i class="bi bi-x"></i> Réinitialiser
+    </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Cards clients -->
+{% if clients_data %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;">
+  {% for item in clients_data %}
+  <a href="{% url 'remboursements:client_detail' item.client.id %}"
+     style="text-decoration:none;color:inherit;">
+    <div class="card" style="transition:var(--transition);cursor:pointer;"
+         onmouseenter="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'"
+         onmouseleave="this.style.transform='';this.style.boxShadow=''">
+      <div style="padding:1.25rem;">
+
+        <!-- En-tête client -->
+        <div style="display:flex;align-items:center;gap:0.875rem;margin-bottom:1rem;">
+          <div class="chat-avatar" style="width:46px;height:46px;font-size:1rem;flex-shrink:0;
+            {% if item.nb_retard > 0 %}background:rgba(221,11,47,0.12);color:var(--red);{% endif %}">
+            {{ item.client.first_name|slice:":1" }}{{ item.client.last_name|slice:":1" }}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              {{ item.client.get_full_name }}
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">
+              <i class="bi bi-phone me-1"></i>{{ item.client.telephone|default:"—" }}
+            </div>
+          </div>
+          {% if item.nb_retard > 0 %}
+          <span style="font-size:0.7rem;font-weight:700;padding:0.25em 0.6em;border-radius:6px;
+            background:rgba(221,11,47,0.1);color:var(--red);white-space:nowrap;flex-shrink:0;">
+            <i class="bi bi-exclamation-circle-fill"></i> {{ item.nb_retard }} retard{{ item.nb_retard|pluralize }}
+          </span>
+          {% endif %}
+        </div>
+
+        <!-- Barre de progression -->
+        <div style="margin-bottom:0.875rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);margin-bottom:0.35rem;">
+            <span>{{ item.nb_payees }} / {{ item.nb_total }} échéances réglées</span>
+            <span>{% widthratio item.nb_payees item.nb_total 100 %}%</span>
+          </div>
+          <div style="height:6px;background:var(--gray-2);border-radius:99px;overflow:hidden;">
+            <div style="height:100%;border-radius:99px;
+              background:{% if item.nb_retard > 0 %}var(--red){% else %}var(--blue){% endif %};
+              width:{% widthratio item.nb_payees item.nb_total 100 %}%;
+              transition:width 0.4s ease;"></div>
+          </div>
+        </div>
+
+        <!-- Stats mini -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-bottom:1rem;">
+          <div style="text-align:center;padding:0.5rem;background:rgba(22,163,74,0.06);border-radius:8px;">
+            <div style="font-weight:700;font-size:0.95rem;color:#16a34a;">{{ item.nb_payees }}</div>
+            <div style="font-size:0.68rem;color:var(--text-muted);">Payées</div>
+          </div>
+          <div style="text-align:center;padding:0.5rem;background:rgba(24,99,220,0.06);border-radius:8px;">
+            <div style="font-weight:700;font-size:0.95rem;color:var(--blue);">{{ item.nb_attente }}</div>
+            <div style="font-size:0.68rem;color:var(--text-muted);">En attente</div>
+          </div>
+          <div style="text-align:center;padding:0.5rem;
+            background:{% if item.nb_retard > 0 %}rgba(221,11,47,0.06){% else %}var(--gray){% endif %};
+            border-radius:8px;">
+            <div style="font-weight:700;font-size:0.95rem;
+              color:{% if item.nb_retard > 0 %}var(--red){% else %}var(--text-muted){% endif %};">
+              {{ item.nb_retard }}
+            </div>
+            <div style="font-size:0.68rem;color:var(--text-muted);">En retard</div>
+          </div>
+        </div>
+
+        <!-- Pied de card -->
+        <div style="display:flex;justify-content:space-between;align-items:center;
+          padding-top:0.875rem;border-top:1px solid var(--gray-2);">
+          <div>
+            <div style="font-size:0.68rem;color:var(--text-muted);">Restant à payer</div>
+            <div style="font-weight:800;font-size:0.95rem;color:var(--blue);">
+              {{ item.restant|floatformat:0 }} FCFA
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span style="font-size:0.72rem;color:var(--text-muted);">
+              <i class="bi bi-folder me-1"></i>{{ item.nb_credits }} crédit{{ item.nb_credits|pluralize }}
+            </span>
+            <span style="font-size:0.75rem;font-weight:600;color:var(--blue);">
+              Voir <i class="bi bi-arrow-right"></i>
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="card">
+  <div class="empty-state" style="padding:3rem;">
+    <i class="bi bi-people"></i>
+    <p>{% if search %}Aucun client trouvé pour « {{ search }} ».{% else %}Aucun client avec des échéances.{% endif %}</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

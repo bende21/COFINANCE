@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dossier #{{ credit.id }} — COFINANCE CI{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Dossier crédit <span style="color:var(--blue);">#{{ credit.id }}</span></h4>
+    <p>Informations complètes de la demande</p>
+  </div>
+  {% if request.user.is_agent or request.user.is_admin %}
+  <a href="{% url 'credits:gestion' %}" class="btn-outline">
+    <i class="bi bi-arrow-left"></i> Retour gestion
+  </a>
+  {% else %}
+  <a href="{% url 'credits:liste' %}" class="btn-outline">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+  {% endif %}
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start;">
+
+  <!-- Colonne principale -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+    <!-- En-tête du dossier -->
+    <div class="form-card">
+      <div class="form-card-header">
+        <h5><i class="bi bi-file-earmark-text me-2"></i>Résumé du dossier</h5>
+        <p>Soumis le {{ credit.cree_le|date:"d/m/Y à H:i" }}</p>
+      </div>
+      <div class="form-card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div>
+            <p class="form-section-title">Montant demandé</p>
+            <div style="font-size:2rem;font-weight:800;color:var(--blue);line-height:1;">
+              {{ credit.montant_demande|floatformat:0 }}
+              <span style="font-size:1rem;font-weight:500;color:var(--text-muted);">FCFA</span>
+            </div>
+          </div>
+          <div>
+            <p class="form-section-title">Statut actuel</p>
+            <span class="badge badge-{{ credit.statut|lower }}" style="font-size:0.85rem;padding:0.45em 1em;">
+              {{ credit.get_statut_display }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Détails financiers -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-cash-stack me-2" style="color:var(--blue);"></i>Détails financiers</div>
+      <div class="card-body">
+        <div style="display:grid;gap:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Durée</span>
+            <span style="font-weight:600;">{{ credit.duree_mois }} mois</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Périodicité</span>
+            <span style="font-weight:600;">{{ credit.get_periodicite_display }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Taux mensuel</span>
+            <span style="font-weight:600;">{{ credit.taux_interet }} %</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem 0;">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Date de soumission</span>
+            <span style="font-weight:600;">{{ credit.cree_le|date:"d/m/Y" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Objet -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-chat-left-text me-2" style="color:var(--blue);"></i>Objet du crédit</div>
+      <div class="card-body">
+        <p style="font-size:0.9rem;line-height:1.7;color:var(--text);margin:0;">{{ credit.objet }}</p>
+      </div>
+    </div>
+
+    <!-- Commentaire agent si présent -->
+    {% if credit.commentaire_agent %}
+    <div class="card" style="border-color:rgba(24,99,220,0.2);background:rgba(24,99,220,0.02);">
+      <div class="card-header"><i class="bi bi-person-check me-2" style="color:var(--blue);"></i>Commentaire de l'agent</div>
+      <div class="card-body">
+        <p style="font-size:0.9rem;line-height:1.7;color:var(--text);margin:0;">{{ credit.commentaire_agent }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Pièce justificative -->
+    {% if credit.piece_justificative %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-paperclip me-2" style="color:var(--blue);"></i>Pièce justificative</div>
+      <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <div style="width:44px;height:44px;background:rgba(24,99,220,0.08);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i class="bi bi-file-earmark-arrow-down" style="color:var(--blue);font-size:1.2rem;"></i>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:0.875rem;">Document joint</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Fichier disponible au téléchargement</div>
+          </div>
+        </div>
+        <a href="{{ credit.piece_justificative.url }}" target="_blank" class="btn-cofci-blue" style="font-size:0.82rem;">
+          <i class="bi bi-download"></i> Télécharger
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Colonne latérale -->
+  <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+    <!-- Score -->
+    {% if credit.score_eligibilite %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-graph-up me-2" style="color:var(--blue);"></i>Score d'éligibilité</div>
+      <div class="card-body" style="text-align:center;padding:1.5rem;">
+        <div style="position:relative;display:inline-block;margin-bottom:1rem;">
+          <div style="width:100px;height:100px;border-radius:50%;
+            background:conic-gradient(var(--blue) {{ credit.score_eligibilite }}%, var(--gray-2) 0%);
+            display:flex;align-items:center;justify-content:center;">
+            <div style="width:76px;height:76px;background:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+              <div style="font-size:1.4rem;font-weight:800;color:var(--blue);">{{ credit.score_eligibilite|floatformat:0 }}</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.75rem;">Score sur 100</div>
+        <div class="progress-bar-custom">
+          <div class="progress-bar-fill" style="width:{{ credit.score_eligibilite }}%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-top:0.3rem;">
+          <span>Faible</span><span>Excellent</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Infos client (agent seulement) -->
+    {% if request.user.is_agent or request.user.is_admin %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person me-2" style="color:var(--blue);"></i>Client</div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <div class="chat-avatar" style="width:44px;height:44px;">
+            {{ credit.client.first_name|slice:":1" }}{{ credit.client.last_name|slice:":1" }}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">{{ credit.client.get_full_name }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ credit.client.telephone|default:"—" }}</div>
+          </div>
+        </div>
+        {% if credit.client.region %}
+        <div style="font-size:0.82rem;color:var(--text-muted);">
+          <i class="bi bi-geo-alt me-1"></i>{{ credit.client.region }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Suivi statut -->
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clock-history me-2" style="color:var(--blue);"></i>Suivi du dossier</div>
+      <div class="card-body">
+        <div class="timeline">
+          <div class="timeline-item done">
+            <div class="timeline-title">Soumission</div>
+            <div class="timeline-date">{{ credit.cree_le|date:"d/m/Y" }}</div>
+          </div>
+          <div class="timeline-item {% if credit.statut != 'SOUMISE' %}done{% else %}pending{% endif %}">
+            <div class="timeline-title">En analyse</div>
+            <div class="timeline-desc">{% if credit.statut == 'SOUMISE' %}En attente{% else %}Traité{% endif %}</div>
+          </div>
+          <div class="timeline-item {% if credit.statut == 'APPROUVEE' or credit.statut == 'DECAISSEE' %}done{% elif credit.statut == 'REJETEE' %}pending{% else %}pending{% endif %}">
+            <div class="timeline-title">Décision</div>
+            <div class="timeline-desc">
+              {% if credit.statut == 'APPROUVEE' or credit.statut == 'DECAISSEE' %}Approuvé
+              {% elif credit.statut == 'REJETEE' %}Rejeté
+              {% else %}En attente{% endif %}
+            </div>
+          </div>
+          <div class="timeline-item {% if credit.statut == 'DECAISSEE' %}done{% else %}pending{% endif %}">
+            <div class="timeline-title">Décaissement</div>
+            <div class="timeline-desc">{% if credit.statut == 'DECAISSEE' %}Fonds versés{% else %}En attente{% endif %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

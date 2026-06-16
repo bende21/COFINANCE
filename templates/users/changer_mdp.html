@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Changer mon mot de passe — COFINANCE CI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-header fade-in-up">
+  <h1 class="page-title"><i class="bi bi-shield-lock-fill me-2 text-purple"></i>Changer mon mot de passe</h1>
+  <p class="page-subtitle">Pour votre sécurité, choisissez un mot de passe fort.</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-5 col-md-7">
+    <div class="card-glass fade-in-up" style="animation-delay:.1s">
+      <div class="card-glass-body p-4">
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-4" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <form method="post" autocomplete="off">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label text-muted small">Mot de passe actuel</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary"><i class="bi bi-lock text-muted"></i></span>
+              <input type="password" name="old_password" id="old_password"
+                     class="form-control bg-dark border-secondary text-light"
+                     placeholder="Votre mot de passe actuel" required>
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('old_password',this)">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label text-muted small">Nouveau mot de passe</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary"><i class="bi bi-key text-muted"></i></span>
+              <input type="password" name="new_password1" id="new_password1"
+                     class="form-control bg-dark border-secondary text-light"
+                     placeholder="Nouveau mot de passe" required>
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('new_password1',this)">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <!-- Barre de force -->
+            <div class="mt-2">
+              <div class="progress" style="height:4px;background:#1e293b;">
+                <div id="strength-bar" class="progress-bar" style="width:0%;transition:width .3s,background .3s;"></div>
+              </div>
+              <small id="strength-label" class="text-muted"></small>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label text-muted small">Confirmer le nouveau mot de passe</label>
+            <div class="input-group">
+              <span class="input-group-text bg-dark border-secondary"><i class="bi bi-key-fill text-muted"></i></span>
+              <input type="password" name="new_password2" id="new_password2"
+                     class="form-control bg-dark border-secondary text-light"
+                     placeholder="Confirmer le mot de passe" required>
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('new_password2',this)">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <small id="match-label" class="text-muted"></small>
+          </div>
+
+          <button type="submit" class="btn btn-gradient w-100 py-2 fw-600">
+            <i class="bi bi-shield-check me-2"></i>Changer le mot de passe
+          </button>
+        </form>
+
+        <div class="text-center mt-3">
+          <a href="{% url 'users:profil' %}" class="text-muted small">
+            <i class="bi bi-arrow-left me-1"></i>Retour au profil
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd(id, btn) {
+  const input = document.getElementById(id);
+  const icon  = btn.querySelector('i');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+
+// Force du mot de passe
+document.getElementById('new_password1').addEventListener('input', function() {
+  const pwd = this.value;
+  let score = 0;
+  if (pwd.length >= 8) score++;
+  if (/[A-Z]/.test(pwd))  score++;
+  if (/[0-9]/.test(pwd))  score++;
+  if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+  const bar   = document.getElementById('strength-bar');
+  const label = document.getElementById('strength-label');
+  const levels = [
+    {pct: '25%', bg: '#ef4444', txt: 'Très faible'},
+    {pct: '50%', bg: '#f97316', txt: 'Faible'},
+    {pct: '75%', bg: '#eab308', txt: 'Moyen'},
+    {pct: '100%',bg: '#22c55e', txt: 'Fort'},
+  ];
+  if (!pwd) { bar.style.width='0'; label.textContent=''; return; }
+  const lvl = levels[Math.max(0, score-1)];
+  bar.style.width = lvl.pct;
+  bar.style.background = lvl.bg;
+  label.textContent = lvl.txt;
+  label.style.color = lvl.bg;
+});
+
+// Correspondance
+document.getElementById('new_password2').addEventListener('input', function() {
+  const p1 = document.getElementById('new_password1').value;
+  const lbl = document.getElementById('match-label');
+  if (!this.value) { lbl.textContent=''; return; }
+  if (this.value === p1) {
+    lbl.textContent = '✓ Les mots de passe correspondent';
+    lbl.style.color = '#22c55e';
+  } else {
+    lbl.textContent = '✗ Les mots de passe ne correspondent pas';
+    lbl.style.color = '#ef4444';
+  }
+});
+</script>
+{% endblock %}

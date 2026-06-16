@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if instance %}Modifier {{ instance.nom }}{% else %}Nouveau produit{% endif %} — COFINANCE CI{% endblock %}
+{% block nav_gestion_produits %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>{% if instance %}Modifier le produit{% else %}Nouveau produit d'assurance{% endif %}</h4>
+    <p>{% if instance %}{{ instance.nom }}{% else %}Ajouter un produit au catalogue{% endif %}</p>
+  </div>
+  <a href="{% url 'gestion:produits' %}" class="btn-outline">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;">
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <h5>
+        <i class="bi bi-shield-plus me-2"></i>
+        {% if instance %}Modifier le produit{% else %}Créer un produit{% endif %}
+      </h5>
+      <p>Les produits actifs sont visibles dans le catalogue client</p>
+    </div>
+
+    <div class="form-card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        <p class="form-section-title">Informations générales</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Nom du produit <span style="color:var(--red)">*</span></label>
+            <input type="text" name="nom" class="field-input" required
+                   value="{{ instance.nom|default:'' }}" placeholder="Ex: Protection Vie Standard" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Type d'assurance <span style="color:var(--red)">*</span></label>
+            <select name="type_assurance" class="field-input" required>
+              <option value="">-- Choisissez --</option>
+              <option value="VIE"              {% if instance.type_assurance == 'VIE' %}selected{% endif %}>Assurance vie</option>
+              <option value="DECES_INVALIDITE" {% if instance.type_assurance == 'DECES_INVALIDITE' %}selected{% endif %}>Décès-Invalidité</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Description <span style="color:var(--red)">*</span></label>
+          <textarea name="description" class="field-input" rows="4" required
+            placeholder="Décrivez les garanties et avantages du produit…"
+            style="resize:vertical;">{{ instance.description|default:'' }}</textarea>
+        </div>
+
+        <p class="form-section-title" style="margin-top:1.5rem;">Données financières</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Prime mensuelle (FCFA) <span style="color:var(--red)">*</span></label>
+            <input type="number" name="prime_mensuelle" class="field-input" required min="0"
+                   value="{{ instance.prime_mensuelle|default:'' }}" placeholder="Ex: 5000" />
+            <p class="field-hint">Montant payé chaque mois par le client</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Capital garanti (FCFA) <span style="color:var(--red)">*</span></label>
+            <input type="number" name="capital_garanti" class="field-input" required min="0"
+                   value="{{ instance.capital_garanti|default:'' }}" placeholder="Ex: 1000000" />
+            <p class="field-hint">Montant versé en cas de sinistre</p>
+          </div>
+        </div>
+
+        <p class="form-section-title" style="margin-top:1.5rem;">Visibilité</p>
+        <div class="field-group">
+          <label class="field-label">Statut du produit</label>
+          <select name="actif" class="field-input">
+            <option value="1" {% if instance.actif or not instance %}selected{% endif %}>
+              Actif — visible dans le catalogue
+            </option>
+            <option value="0" {% if instance and not instance.actif %}selected{% endif %}>
+              Inactif — masqué aux clients
+            </option>
+          </select>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--gray-2);">
+          <a href="{% url 'gestion:produits' %}" class="btn-outline">Annuler</a>
+          <button type="submit" class="btn-cofci-red">
+            <i class="bi bi-{% if instance %}check-lg{% else %}plus-circle{% endif %}"></i>
+            {% if instance %}Enregistrer{% else %}Créer le produit{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Aperçu en temps réel -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-eye me-2" style="color:var(--blue);"></i>Aperçu carte client</div>
+      <div class="card-body" style="padding:1.25rem;">
+        <div style="border:1px solid var(--gray-2);border-radius:10px;padding:1rem;">
+          <div id="prev-icon" style="width:42px;height:42px;border-radius:10px;background:rgba(22,163,74,0.1);
+            display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:0.75rem;">
+            <i class="bi bi-shield-check" style="color:#16a34a;"></i>
+          </div>
+          <div id="prev-nom" style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">
+            {{ instance.nom|default:"Nom du produit" }}
+          </div>
+          <div id="prev-type" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.75rem;">
+            {{ instance.get_type_assurance_display|default:"Type d'assurance" }}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+            <div style="background:var(--gray);border-radius:6px;padding:0.5rem;">
+              <div style="font-size:0.65rem;color:var(--text-muted);">Prime</div>
+              <div id="prev-prime" style="font-weight:700;font-size:0.82rem;">
+                {{ instance.prime_mensuelle|floatformat:0|default:"—" }} FCFA
+              </div>
+            </div>
+            <div style="background:var(--gray);border-radius:6px;padding:0.5rem;">
+              <div style="font-size:0.65rem;color:var(--text-muted);">Capital</div>
+              <div id="prev-capital" style="font-weight:700;font-size:0.82rem;">
+                {{ instance.capital_garanti|floatformat:0|default:"—" }} FCFA
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if instance %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-graph-up me-2" style="color:var(--blue);"></i>Statistiques</div>
+      <div class="card-body" style="padding:1.25rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.5rem 0;border-bottom:1px solid var(--gray-2);">
+          <span style="color:var(--text-muted);">Souscriptions totales</span>
+          <span style="font-weight:700;">{{ instance.souscriptions.count }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.5rem 0;">
+          <span style="color:var(--text-muted);">Actives</span>
+          <span style="font-weight:700;color:#16a34a;">{{ instance.souscriptions.filter.count|default:"—" }}</span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Aperçu en temps réel
+  const nomInput    = document.querySelector('[name=nom]');
+  const typeSelect  = document.querySelector('[name=type_assurance]');
+  const primeInput  = document.querySelector('[name=prime_mensuelle]');
+  const capitalInput= document.querySelector('[name=capital_garanti]');
+
+  const typeLabels = { 'VIE': 'Assurance vie', 'DECES_INVALIDITE': 'Décès-Invalidité' };
+  const typeColors = { 'VIE': '#16a34a', 'DECES_INVALIDITE': 'var(--red)' };
+  const typeIcons  = { 'VIE': 'shield-check', 'DECES_INVALIDITE': 'heart-pulse' };
+  const typeBg     = { 'VIE': 'rgba(22,163,74,0.1)', 'DECES_INVALIDITE': 'rgba(221,11,47,0.1)' };
+
+  function updatePreview() {
+    const nom    = nomInput.value || 'Nom du produit';
+    const type   = typeSelect.value;
+    const prime  = parseInt(primeInput.value) || 0;
+    const capital= parseInt(capitalInput.value) || 0;
+
+    document.getElementById('prev-nom').textContent   = nom;
+    document.getElementById('prev-type').textContent  = typeLabels[type] || 'Type d\'assurance';
+    document.getElementById('prev-prime').textContent = prime ? prime.toLocaleString('fr-FR') + ' FCFA' : '— FCFA';
+    document.getElementById('prev-capital').textContent = capital ? capital.toLocaleString('fr-FR') + ' FCFA' : '— FCFA';
+
+    if (type) {
+      const iconEl = document.getElementById('prev-icon');
+      iconEl.style.background = typeBg[type];
+      iconEl.innerHTML = `<i class="bi bi-${typeIcons[type]}" style="color:${typeColors[type]};font-size:1.2rem;"></i>`;
+    }
+  }
+
+  nomInput?.addEventListener('input', updatePreview);
+  typeSelect?.addEventListener('change', updatePreview);
+  primeInput?.addEventListener('input', updatePreview);
+  capitalInput?.addEventListener('input', updatePreview);
+</script>
+{% endblock %}

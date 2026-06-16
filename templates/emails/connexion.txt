@@ -1,0 +1,14 @@
+Alerte de sécurité — COFINANCE CI
+
+Bonjour {{ user.first_name }},
+
+Une connexion vient d'être effectuée sur votre compte.
+
+Date     : {{ horodatage|date:"d/m/Y à H:i" }}
+Adresse IP : {{ ip }}
+Navigateur : {{ user_agent|truncatechars:80 }}
+
+Si ce n'est pas vous, changez votre mot de passe immédiatement :
+http://127.0.0.1:8000/accounts/changer-mot-de-passe/
+
+© {{ annee }} COFINANCE CI — Abidjan, Côte d'Ivoire

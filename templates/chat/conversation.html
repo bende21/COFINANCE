@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Chat #{{ conversation_id }} — COFINANCE CI{% endblock %}
+{% block nav_chat %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+
+  <!-- Sidebar conversations -->
+  <div class="chat-sidebar">
+    <div class="chat-sidebar-header">
+      <span>Mes conversations</span>
+      <a href="{% url 'chat:liste' %}" style="font-size:0.8rem;color:var(--blue);text-decoration:none;">Voir tout</a>
+    </div>
+    <div style="overflow-y:auto;flex:1;">
+      {% for conv in conversations %}
+      <a href="{% url 'chat:conversation' conv.id %}" style="text-decoration:none;">
+        <div class="chat-conv-item {% if conv.id == conversation.id %}active{% endif %}">
+          <div class="chat-avatar" style="width:36px;height:36px;font-size:0.75rem;">
+            {% if request.user == conv.client %}
+              {% if conv.agent %}{{ conv.agent.first_name|slice:":1" }}{{ conv.agent.last_name|slice:":1" }}{% else %}CI{% endif %}
+            {% else %}
+              {{ conv.client.first_name|slice:":1" }}{{ conv.client.last_name|slice:":1" }}
+            {% endif %}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="chat-conv-name">
+              {% if request.user == conv.client %}
+                {% if conv.agent %}{{ conv.agent.get_full_name }}{% else %}Agent COFINANCE CI{% endif %}
+              {% else %}
+                {{ conv.client.get_full_name }}
+              {% endif %}
+            </div>
+            <div class="chat-conv-last">{{ conv.sujet|default:"Support" }}</div>
+          </div>
+          <div class="chat-conv-time">{{ conv.cree_le|date:"d/m" }}</div>
+        </div>
+      </a>
+      {% empty %}
+      <div style="padding:1.5rem;font-size:0.85rem;color:var(--text-muted);text-align:center;">
+        Aucune conversation
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Zone principale -->
+  <div class="chat-main">
+    <div class="chat-header">
+      <div style="display:flex;align-items:center;gap:0.75rem;flex:1;">
+        <div class="chat-status"></div>
+        <div class="chat-avatar" style="width:36px;height:36px;font-size:0.75rem;">
+          {% if conversation.agent %}
+            {{ conversation.agent.first_name|slice:":1" }}{{ conversation.agent.last_name|slice:":1" }}
+          {% else %}CI{% endif %}
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.9rem;">
+            {% if conversation.agent %}{{ conversation.agent.get_full_name }}{% else %}Agent COFINANCE CI{% endif %}
+          </div>
+          <div style="font-size:0.75rem;color:var(--text-muted);" id="agent-status">
+            {% if conversation.statut == 'FERMEE' %}Clôturée
+            {% elif conversation.statut == 'EN_COURS' %}En cours
+            {% else %}En ligne{% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if request.user.is_agent or request.user.is_admin %}
+      <div style="display:flex;gap:0.5rem;">
+        {% if conversation.agent is None and conversation.statut != 'FERMEE' %}
+        <form method="post" action="{% url 'chat:assigner' conversation.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-cofci-blue"
+                  style="padding:0.35rem 0.9rem;font-size:0.8rem;">
+            <i class="bi bi-person-check"></i> Prendre en charge
+          </button>
+        </form>
+        {% endif %}
+        {% if conversation.statut != 'FERMEE' %}
+        <form method="post" action="{% url 'chat:fermer' conversation.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-outline"
+                  style="padding:0.35rem 0.9rem;font-size:0.8rem;"
+                  onclick="return confirm('Clôturer cette conversation ?')">
+            <i class="bi bi-x-circle"></i> Clôturer
+          </button>
+        </form>
+        {% else %}
+        <span style="font-size:0.78rem;font-weight:600;color:var(--text-muted);padding:0.35rem 0.9rem;">
+          <i class="bi bi-lock"></i> Conversation clôturée
+        </span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Messages -->
+    <div class="chat-messages" id="messages-zone">
+      {% for msg in messages_list %}
+      <div class="msg-bubble {% if msg.auteur == request.user %}me{% else %}other{% endif %}"
+           data-id="{{ msg.id }}">
+        <div class="msg-content">{{ msg.contenu }}</div>
+        <div class="msg-meta">
+          {{ msg.auteur.first_name }} · {{ msg.horodatage|date:"H:i" }}
+        </div>
+      </div>
+      {% empty %}
+      <div style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin:auto;">
+        <i class="bi bi-chat-dots" style="font-size:2rem;display:block;margin-bottom:0.5rem;opacity:0.3;"></i>
+        Démarrez la conversation — un agent vous répondra dès que possible.
+      </div>
+      {% endfor %}
+
+      <!-- Indicateur de frappe -->
+      <div class="typing-indicator" id="typing-indicator" style="display:none;">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Zone de saisie -->
+    {% if conversation.statut == 'FERMEE' %}
+    <div class="chat-input-zone" style="justify-content:center;background:var(--gray);">
+      <span style="font-size:0.85rem;color:var(--text-muted);">
+        <i class="bi bi-lock me-1"></i> Cette conversation est clôturée
+      </span>
+    </div>
+    {% else %}
+    <div class="chat-input-zone">
+      <textarea class="chat-input" id="messageInput" placeholder="Écrivez votre message…" rows="1"></textarea>
+      <button class="chat-send-btn" id="sendBtn">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/chat.js' %}"></script>
+<script>
+  initChat(
+    {{ conversation_id }},
+    {{ request.user.id }},
+    "{{ request.user.get_full_name|escapejs }}"
+  );
+</script>
+{% endblock %}

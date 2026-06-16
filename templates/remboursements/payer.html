@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Enregistrer un paiement — COFINANCE CI{% endblock %}
+{% block nav_gestion_remboursements %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Enregistrer un paiement</h4>
+    <p>Échéance #{{ echeance.numero }} — {{ echeance.demande.client.get_full_name }}</p>
+  </div>
+  <a href="{% url 'remboursements:liste' %}" class="btn-outline">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start;">
+
+  <!-- Formulaire -->
+  <div class="form-card">
+    <div class="form-card-header">
+      <h5><i class="bi bi-cash-coin me-2"></i>Enregistrement du paiement</h5>
+      <p>Crédit #{{ echeance.demande.id }} — Échéance {{ echeance.numero }}/{{ echeance.demande.duree_mois }}</p>
+    </div>
+    <div class="form-card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        {% if echeance.statut == 'EN_RETARD' %}
+        <div style="background:rgba(221,11,47,0.06);border:1px solid rgba(221,11,47,0.2);border-radius:10px;padding:0.9rem 1.1rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem;">
+          <i class="bi bi-exclamation-triangle-fill" style="color:var(--red);font-size:1.1rem;flex-shrink:0;"></i>
+          <span style="font-size:0.85rem;color:var(--red);font-weight:500;">
+            Cette échéance est en retard depuis le {{ echeance.date_echeance|date:"d F Y" }}.
+          </span>
+        </div>
+        {% endif %}
+
+        <p class="form-section-title">Montant</p>
+        <div class="field-group">
+          <label class="field-label">Montant reçu (FCFA) <span style="color:var(--red)">*</span></label>
+          <input type="number" name="montant_paye" class="field-input" required
+                 value="{{ echeance.montant_total|floatformat:0 }}"
+                 min="1" step="1" />
+          <p class="field-hint">Montant attendu : {{ echeance.montant_total|floatformat:0 }} FCFA</p>
+        </div>
+
+        <p class="form-section-title" style="margin-top:1.5rem;">Mode de paiement</p>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;margin-bottom:1.25rem;">
+          {% for value, label in modes %}
+          <label style="cursor:pointer;">
+            <input type="radio" name="mode_paiement" value="{{ value }}"
+                   {% if forloop.first %}checked{% endif %} style="display:none;" class="mode-radio" />
+            <div class="mode-card" data-value="{{ value }}"
+                 style="border:2px solid var(--gray-2);border-radius:10px;padding:0.85rem 1rem;
+                        display:flex;align-items:center;gap:0.75rem;transition:var(--transition);">
+              <i class="bi bi-{% if value == 'ORANGE_MONEY' %}phone{% elif value == 'WAVE' %}wifi{% elif value == 'MTN_MOMO' %}phone-fill{% else %}cash-stack{% endif %}"
+                 style="font-size:1.2rem;color:
+                   {% if value == 'ORANGE_MONEY' %}#ea580c
+                   {% elif value == 'WAVE' %}#0284c7
+                   {% elif value == 'MTN_MOMO' %}#fbbf24
+                   {% else %}#16a34a{% endif %};"></i>
+              <span style="font-weight:600;font-size:0.875rem;">{{ label }}</span>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+
+        <div style="background:rgba(24,99,220,0.05);border:1px solid rgba(24,99,220,0.15);border-radius:10px;padding:1rem 1.25rem;margin-top:0.5rem;">
+          <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--text-muted);">
+            <i class="bi bi-info-circle" style="color:var(--blue);"></i>
+            Un numéro de transaction unique sera généré automatiquement au format
+            <code style="background:var(--gray);padding:0.15em 0.4em;border-radius:4px;font-size:0.78rem;">TXN-AAAAMMJJ-XXXX-XXXXXX</code>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--gray-2);">
+          <a href="{% url 'remboursements:liste' %}" class="btn-outline">Annuler</a>
+          <button type="submit" class="btn-cofci-red">
+            <i class="bi bi-check-circle-fill"></i> Confirmer le paiement
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Résumé échéance -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-receipt me-2" style="color:var(--blue);"></i>Détails de l'échéance</div>
+      <div class="card-body" style="padding:1.25rem;">
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.5rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="color:var(--text-muted);">Échéance</span>
+            <span style="font-weight:700;">#{{ echeance.numero }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.5rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="color:var(--text-muted);">Date due</span>
+            <span style="font-weight:600;{% if echeance.statut == 'EN_RETARD' %}color:var(--red);{% endif %}">
+              {{ echeance.date_echeance|date:"d/m/Y" }}
+            </span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.5rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="color:var(--text-muted);">Principal</span>
+            <span style="font-weight:600;">{{ echeance.montant_principal|floatformat:0 }} FCFA</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.5rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="color:var(--text-muted);">Intérêts</span>
+            <span style="font-weight:600;">{{ echeance.montant_interet|floatformat:0 }} FCFA</span>
+          </div>
+          {% if echeance.penalite %}
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;padding:0.5rem 0;border-bottom:1px solid var(--gray-2);">
+            <span style="color:var(--red);">Pénalité de retard</span>
+            <span style="font-weight:600;color:var(--red);">{{ echeance.penalite|floatformat:0 }} FCFA</span>
+          </div>
+          {% endif %}
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;padding:0.75rem 0;background:var(--gray);border-radius:8px;padding-left:0.75rem;padding-right:0.75rem;margin-top:0.25rem;">
+            <span style="font-weight:700;">Total à payer</span>
+            <span style="font-weight:800;font-size:1rem;color:var(--blue);">{{ echeance.montant_total|floatformat:0 }} FCFA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person me-2" style="color:var(--blue);"></i>Client</div>
+      <div class="card-body" style="padding:1.25rem;">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+          <div class="chat-avatar" style="width:40px;height:40px;">
+            {{ echeance.demande.client.first_name|slice:":1" }}{{ echeance.demande.client.last_name|slice:":1" }}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.9rem;">{{ echeance.demande.client.get_full_name }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Crédit #{{ echeance.demande.id }}</div>
+          </div>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">
+          <i class="bi bi-phone me-1"></i>{{ echeance.demande.client.telephone|default:"Non renseigné" }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Highlight mode de paiement sélectionné
+  document.querySelectorAll('.mode-radio').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.style.borderColor = 'var(--gray-2)';
+        card.style.background  = 'transparent';
+      });
+      const selected = document.querySelector(`.mode-card[data-value="${radio.value}"]`);
+      if (selected) {
+        selected.style.borderColor = 'var(--blue)';
+        selected.style.background  = 'rgba(24,99,220,0.04)';
+      }
+    });
+  });
+  // Init : surligner le premier
+  const first = document.querySelector('.mode-radio:checked');
+  if (first) first.dispatchEvent(new Event('change'));
+</script>
+{% endblock %}

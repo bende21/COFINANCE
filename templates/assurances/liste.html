@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Mes assurances — COFINANCE CI{% endblock %}
+{% block nav_assurances %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>Mes assurances</h4>
+    <p>Gérez vos polices d'assurance mobile COFINANCE CI</p>
+  </div>
+</div>
+
+<!-- Souscriptions actives -->
+{% if souscriptions %}
+<p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:1rem;">
+  Mes polices actives
+</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;margin-bottom:2.5rem;">
+  {% for s in souscriptions %}
+  <div class="assurance-card" style="animation-delay:{{ forloop.counter0 }}00ms;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">
+      <div style="width:46px;height:46px;border-radius:12px;
+        background:{% if s.produit.type_assurance == 'VIE' %}rgba(22,163,74,0.1){% else %}rgba(221,11,47,0.1){% endif %};
+        display:flex;align-items:center;justify-content:center;">
+        {% if s.produit.type_assurance == 'VIE' %}<i class="bi bi-shield-check" style="color:#16a34a;font-size:1.2rem;"></i>
+        {% else %}<i class="bi bi-heart-pulse" style="color:var(--red);font-size:1.2rem;"></i>{% endif %}
+      </div>
+      <span class="badge badge-active">Active</span>
+    </div>
+
+    <div style="font-weight:700;font-size:1rem;color:var(--text);margin-bottom:0.25rem;">{{ s.produit.nom }}</div>
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1.25rem;">{{ s.produit.get_type_assurance_display }}</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem;">
+      <div style="background:var(--gray);border-radius:8px;padding:0.75rem;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.2rem;">Prime mensuelle</div>
+        <div style="font-weight:700;font-size:0.9rem;">{{ s.produit.prime_mensuelle|floatformat:0 }} FCFA</div>
+      </div>
+      <div style="background:var(--gray);border-radius:8px;padding:0.75rem;">
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.2rem;">Capital garanti</div>
+        <div style="font-weight:700;font-size:0.9rem;">{{ s.produit.capital_garanti|floatformat:0 }} FCFA</div>
+      </div>
+    </div>
+
+    <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.5rem;">
+      Expire le <strong style="color:{% if s.expire_bientot %}var(--red){% else %}var(--text){% endif %};">
+        {{ s.date_fin|date:"d/m/Y" }}
+      </strong>
+      {% if s.expire_bientot %}
+      <span style="color:var(--red);font-weight:600;"> — dans {{ s.jours_restants }}j</span>
+      {% endif %}
+    </div>
+    <div class="progress-bar-custom" style="margin-bottom:1rem;">
+      <div class="progress-bar-fill"
+           style="width:{% widthratio s.jours_restants 365 100 %}%;
+                  background:{% if s.expire_bientot %}linear-gradient(90deg,var(--red),#ff6b6b)
+                  {% else %}linear-gradient(90deg,var(--blue),#5b9aff){% endif %}">
+      </div>
+    </div>
+    <div style="padding-top:0.75rem;border-top:1px solid var(--gray-2);">
+      <a href="{% url 'assurances:resilier' s.id %}"
+         style="display:flex;align-items:center;justify-content:center;gap:0.4rem;
+                font-size:0.78rem;font-weight:600;color:var(--red);text-decoration:none;
+                padding:0.45rem;border-radius:8px;border:1px solid rgba(221,11,47,0.2);
+                transition:var(--transition);"
+         onmouseenter="this.style.background='rgba(221,11,47,0.06)'"
+         onmouseleave="this.style.background='transparent'">
+        <i class="bi bi-x-circle"></i> Résilier cette police
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Historique résiliées / expirées -->
+{% if historique %}
+<p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:1rem;margin-top:1rem;">
+  Historique
+</p>
+<div class="card" style="margin-bottom:2.5rem;">
+  <div style="padding:1.25rem;display:flex;flex-direction:column;gap:0;">
+    {% for s in historique %}
+    <div style="display:flex;justify-content:space-between;align-items:center;
+      padding:0.75rem 0;border-bottom:{% if not forloop.last %}1px solid var(--gray-2){% else %}none{% endif %};">
+      <div style="display:flex;align-items:center;gap:0.75rem;">
+        <div style="width:36px;height:36px;border-radius:9px;background:var(--gray);
+          display:flex;align-items:center;justify-content:center;">
+          {% if s.produit.type_assurance == 'VIE' %}<i class="bi bi-shield" style="color:var(--text-muted);"></i>
+          {% else %}<i class="bi bi-heart" style="color:var(--text-muted);"></i>{% endif %}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:0.85rem;">{{ s.produit.nom }}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);">
+            {% if s.statut == 'RESILIEE' %}Résiliée le {{ s.date_fin|date:"d/m/Y" }}
+            {% else %}Expirée le {{ s.date_fin|date:"d/m/Y" }}{% endif %}
+          </div>
+        </div>
+      </div>
+      <span class="badge badge-{{ s.statut|lower }}">{{ s.get_statut_display }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Catalogue des produits -->
+<p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:1rem;">
+  Catalogue des produits
+</p>
+
+{% if produits %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;">
+  {% for produit in produits %}
+  <div class="assurance-card" style="animation-delay:{{ forloop.counter0 }}00ms;">
+    <div style="width:50px;height:50px;border-radius:14px;
+      background:{% if produit.type_assurance == 'VIE' %}rgba(22,163,74,0.12){% else %}rgba(221,11,47,0.12){% endif %};
+      display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1rem;">
+      {% if produit.type_assurance == 'VIE' %}🛡️{% else %}❤️{% endif %}
+    </div>
+
+    <div style="font-weight:700;font-size:1rem;margin-bottom:0.2rem;">{{ produit.nom }}</div>
+    <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1.25rem;">
+      {{ produit.get_type_assurance_display }}
+    </div>
+    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.5;">
+      {{ produit.description|truncatechars:100 }}
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:1rem;border-top:1px solid var(--gray-2);">
+      <div>
+        <div style="font-size:0.7rem;color:var(--text-muted);">À partir de</div>
+        <div style="font-weight:800;font-size:1.1rem;color:var(--blue);">
+          {{ produit.prime_mensuelle|floatformat:0 }} <span style="font-size:0.75rem;font-weight:500;">FCFA/mois</span>
+        </div>
+      </div>
+      <form method="get" action="{% url 'assurances:souscrire' produit.id %}">
+        <button type="submit" class="btn-cofci-blue" style="font-size:0.8rem;padding:0.45rem 1rem;">
+          <i class="bi bi-plus-circle"></i> Souscrire
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <i class="bi bi-shield-x"></i>
+    <p>Aucun produit d'assurance disponible pour le moment.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

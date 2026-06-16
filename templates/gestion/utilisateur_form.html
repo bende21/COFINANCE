@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if instance %}Modifier {{ instance.get_full_name }}{% else %}Nouvel utilisateur{% endif %} — COFINANCE CI{% endblock %}
+{% block nav_gestion_users %}active{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/pages.css' %}" />{% endblock %}
+
+{% block content %}
+<div class="page-top">
+  <div>
+    <h4>{% if instance %}Modifier l'utilisateur{% else %}Nouvel utilisateur{% endif %}</h4>
+    <p>{% if instance %}Mise à jour du compte de {{ instance.get_full_name }}{% else %}Créer un nouveau compte{% endif %}</p>
+  </div>
+  <a href="{% url 'gestion:utilisateurs' %}" class="btn-outline">
+    <i class="bi bi-arrow-left"></i> Retour
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start;">
+
+  <div class="form-card">
+    <div class="form-card-header">
+      <h5>
+        <i class="bi bi-{% if instance %}pencil{% else %}person-plus{% endif %} me-2"></i>
+        {% if instance %}Modifier le compte{% else %}Créer un compte{% endif %}
+      </h5>
+      <p>{% if instance %}Modifiez les informations ci-dessous{% else %}Remplissez tous les champs requis{% endif %}</p>
+    </div>
+
+    <div class="form-card-body">
+      <form method="post">
+        {% csrf_token %}
+
+        <p class="form-section-title">Informations personnelles</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Prénom <span style="color:var(--red)">*</span></label>
+            <input type="text" name="first_name" class="field-input"
+                   value="{{ instance.first_name|default:'' }}" placeholder="Ex: Jean" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Nom <span style="color:var(--red)">*</span></label>
+            <input type="text" name="last_name" class="field-input"
+                   value="{{ instance.last_name|default:'' }}" placeholder="Ex: Dupont" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Email</label>
+            <input type="email" name="email" class="field-input"
+                   value="{{ instance.email|default:'' }}" placeholder="jean@exemple.com" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Téléphone</label>
+            <input type="text" name="telephone" class="field-input"
+                   value="{{ instance.telephone|default:'' }}" placeholder="+225 07 00 00 00 00" />
+          </div>
+          <div class="field-group" style="grid-column:span 2;">
+            <label class="field-label">Région</label>
+            <input type="text" name="region" class="field-input"
+                   value="{{ instance.region|default:'' }}" placeholder="Ex: Abidjan" />
+          </div>
+        </div>
+
+        {% if not instance %}
+        <p class="form-section-title" style="margin-top:1.5rem;">Identifiants de connexion</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Nom d'utilisateur <span style="color:var(--red)">*</span></label>
+            <input type="text" name="username" class="field-input"
+                   placeholder="Ex: jean.dupont" required />
+            <p class="field-hint">Utilisé pour la connexion</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Mot de passe <span style="color:var(--red)">*</span></label>
+            <input type="password" name="password" class="field-input"
+                   placeholder="Minimum 8 caractères" required />
+          </div>
+        </div>
+        {% endif %}
+
+        <p class="form-section-title" style="margin-top:1.5rem;">Rôle & accès</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <div class="field-group">
+            <label class="field-label">Rôle <span style="color:var(--red)">*</span></label>
+            <select name="role" class="field-input" required>
+              <option value="CLIENT"  {% if instance.role == 'CLIENT' or not instance %}selected{% endif %}>Client</option>
+              <option value="AGENT"   {% if instance.role == 'AGENT' %}selected{% endif %}>Agent de terrain</option>
+              <option value="ADMIN"   {% if instance.role == 'ADMIN' %}selected{% endif %}>Administrateur</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Statut du compte</label>
+            <select name="is_active" class="field-input">
+              <option value="1" {% if instance.is_active or not instance %}selected{% endif %}>Actif</option>
+              <option value="0" {% if instance and not instance.is_active %}selected{% endif %}>Inactif</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--gray-2);">
+          <a href="{% url 'gestion:utilisateurs' %}" class="btn-outline">Annuler</a>
+          <button type="submit" class="btn-cofci-red">
+            <i class="bi bi-{% if instance %}check-lg{% else %}person-plus{% endif %}"></i>
+            {% if instance %}Enregistrer{% else %}Créer le compte{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Panneau info -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+    {% if instance %}
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person-circle me-2" style="color:var(--blue);"></i>Infos du compte</div>
+      <div class="card-body" style="padding:1.25rem;">
+        <div style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.82rem;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">ID</span>
+            <span style="font-weight:600;">#{{ instance.id }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">Username</span>
+            <span style="font-weight:600;">{{ instance.username }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">Inscrit le</span>
+            <span style="font-weight:600;">{{ instance.date_joined|date:"d/m/Y" }}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-muted);">Dernière connexion</span>
+            <span style="font-weight:600;">{{ instance.last_login|date:"d/m/Y"|default:"Jamais" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card" style="background:linear-gradient(135deg,var(--dark),var(--dark-3));border:none;">
+      <div class="card-body" style="padding:1.5rem;">
+        <p style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.35);margin-bottom:1rem;">
+          Rôles disponibles
+        </p>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div style="padding:0.75rem;background:rgba(24,99,220,0.15);border-radius:8px;">
+            <div style="font-size:0.78rem;font-weight:700;color:#7eb3ff;margin-bottom:0.2rem;">Client</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Accès à son espace personnel</div>
+          </div>
+          <div style="padding:0.75rem;background:rgba(245,158,11,0.15);border-radius:8px;">
+            <div style="font-size:0.78rem;font-weight:700;color:#fbbf24;margin-bottom:0.2rem;">Agent</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Gestion dossiers + support</div>
+          </div>
+          <div style="padding:0.75rem;background:rgba(221,11,47,0.15);border-radius:8px;">
+            <div style="font-size:0.78rem;font-weight:700;color:#ff8080;margin-bottom:0.2rem;">Admin</div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);">Accès total à la plateforme</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
